@@ -1,0 +1,249 @@
+#pragma once
+#include <cstdint>
+#include <cstddef>
+#include <vector>
+#include <limits>
+#include <cmath>
+#include <queue>
+#include <arm_neon.h>
+#include "wrapper.h"
+
+static uint8_t* g_pq_base = nullptr;
+static float* g_codebooks = nullptr;
+
+inline void lazy_init_pq(const float* __restrict base, size_t base_number, size_t vecdim) {
+    if (g_pq_base) return;
+
+    const size_t M = 8;
+    const size_t K = 256;
+    const size_t sub_dim = vecdim / M; 
+    
+    g_pq_base = new uint8_t[base_number * M];
+    g_codebooks = new float[M * K * sub_dim];
+
+    for (size_t m = 0; m < M; ++m) {
+        float* centroids = g_codebooks + m * K * sub_dim;
+        for (size_t k = 0; k < K; ++k) {
+            size_t rand_idx = (k * 131) % base_number;
+            for (size_t d = 0; d < sub_dim; ++d) {
+                centroids[k * sub_dim + d] = base[rand_idx * vecdim + m * sub_dim + d];
+            }
+        }
+
+        std::vector<size_t> counts(K, 0);
+        std::vector<float> new_centroids(K * sub_dim, 0.0f);
+
+        for (int iter = 0; iter < 6; ++iter) {
+            std::fill(counts.begin(), counts.end(), 0);
+            std::fill(new_centroids.begin(), new_centroids.end(), 0.0f);
+
+            for (size_t i = 0; i < base_number; i += 4) {
+                const float* sub_vec = base + i * vecdim + m * sub_dim;
+                float min_dist = std::numeric_limits<float>::max();
+                size_t best_k = 0;
+
+                for (size_t k = 0; k < K; ++k) {
+                    const float* c = centroids + k * sub_dim;
+                    float32x4_t diff0 = vsubq_f32(vld1q_f32(sub_vec + 0), vld1q_f32(c + 0));
+                    float32x4_t diff1 = vsubq_f32(vld1q_f32(sub_vec + 4), vld1q_f32(c + 4));
+                    float32x4_t diff2 = vsubq_f32(vld1q_f32(sub_vec + 8), vld1q_f32(c + 8));
+                    
+                    float32x4_t acc = vmulq_f32(diff0, diff0);
+                    acc = vfmaq_f32(acc, diff1, diff1);
+                    acc = vfmaq_f32(acc, diff2, diff2);
+
+                    float dist = vaddvq_f32(acc);
+
+                    if (dist < min_dist) {
+                        min_dist = dist;
+                        best_k = k;
+                    }
+                }
+
+                for (size_t d = 0; d < sub_dim; ++d) new_centroids[best_k * sub_dim + d] += sub_vec[d];
+                counts[best_k]++;
+            }
+
+            for (size_t k = 0; k < K; ++k) {
+                if (counts[k] > 0) {
+                    for (size_t d = 0; d < sub_dim; ++d) {
+                        centroids[k * sub_dim + d] = new_centroids[k * sub_dim + d] / counts[k];
+                    }
+                }
+            }
+        }
+
+        for (size_t i = 0; i < base_number; ++i) {
+            const float* sub_vec = base + i * vecdim + m * sub_dim;
+            float min_dist = std::numeric_limits<float>::max();
+            size_t best_k = 0;
+
+            for (size_t k = 0; k < K; ++k) {
+                const float* c = centroids + k * sub_dim;
+                float32x4_t diff0 = vsubq_f32(vld1q_f32(sub_vec + 0), vld1q_f32(c + 0));
+                float32x4_t diff1 = vsubq_f32(vld1q_f32(sub_vec + 4), vld1q_f32(c + 4));
+                float32x4_t diff2 = vsubq_f32(vld1q_f32(sub_vec + 8), vld1q_f32(c + 8));
+                
+                float32x4_t acc = vmulq_f32(diff0, diff0);
+                acc = vfmaq_f32(acc, diff1, diff1);
+                acc = vfmaq_f32(acc, diff2, diff2);
+
+                float dist = vaddvq_f32(acc);
+
+                if (dist < min_dist) {
+                    min_dist = dist;
+                    best_k = k;
+                }
+            }
+            g_pq_base[i * M + m] = static_cast<uint8_t>(best_k);
+        }
+    }
+}
+
+struct CoarseResult {
+    float dist; uint32_t id;
+    bool operator<(const CoarseResult& other) const { return dist < other.dist; }
+};
+
+struct FineResult {
+    float dist; uint32_t id;
+    bool operator<(const FineResult& other) const { return dist < other.dist; }
+};
+
+inline std::priority_queue<std::pair<float, uint32_t>> pq_search_two_stage(
+    const float* __restrict base, 
+    const float* __restrict query, 
+    size_t base_number, 
+    size_t vecdim, 
+    size_t k, 
+    size_t p) 
+{
+    lazy_init_pq(base, base_number, vecdim);
+
+    const size_t M = 8;
+    const size_t K = 256;
+    const size_t sub_dim = vecdim / M;
+
+    float lut[M][K];
+    for (size_t m = 0; m < M; ++m) {
+        const float* q_sub = query + m * sub_dim;
+        const float* centroids = g_codebooks + m * K * sub_dim;
+        
+        float32x4_t qv0 = vld1q_f32(q_sub + 0);
+        float32x4_t qv1 = vld1q_f32(q_sub + 4);
+        float32x4_t qv2 = vld1q_f32(q_sub + 8);
+
+        for (size_t j = 0; j < K; j += 4) {
+            const float* c0 = centroids + (j + 0) * sub_dim;
+            const float* c1 = centroids + (j + 1) * sub_dim;
+            const float* c2 = centroids + (j + 2) * sub_dim;
+            const float* c3 = centroids + (j + 3) * sub_dim;
+            
+            float32x4_t dp0 = vmulq_f32(qv0, vld1q_f32(c0 + 0));
+            float32x4_t dp1 = vmulq_f32(qv0, vld1q_f32(c1 + 0));
+            float32x4_t dp2 = vmulq_f32(qv0, vld1q_f32(c2 + 0));
+            float32x4_t dp3 = vmulq_f32(qv0, vld1q_f32(c3 + 0));
+            
+            dp0 = vfmaq_f32(dp0, qv1, vld1q_f32(c0 + 4));
+            dp1 = vfmaq_f32(dp1, qv1, vld1q_f32(c1 + 4));
+            dp2 = vfmaq_f32(dp2, qv1, vld1q_f32(c2 + 4));
+            dp3 = vfmaq_f32(dp3, qv1, vld1q_f32(c3 + 4));
+            
+            dp0 = vfmaq_f32(dp0, qv2, vld1q_f32(c0 + 8));
+            dp1 = vfmaq_f32(dp1, qv2, vld1q_f32(c1 + 8));
+            dp2 = vfmaq_f32(dp2, qv2, vld1q_f32(c2 + 8));
+            dp3 = vfmaq_f32(dp3, qv2, vld1q_f32(c3 + 8));
+            
+            lut[m][j + 0] = -vaddvq_f32(dp0);
+            lut[m][j + 1] = -vaddvq_f32(dp1);
+            lut[m][j + 2] = -vaddvq_f32(dp2);
+            lut[m][j + 3] = -vaddvq_f32(dp3);
+        }
+    }
+
+    size_t actual_p = (p < 800) ? 800 : p;
+    std::priority_queue<CoarseResult> coarse_heap;
+    float coarse_threshold = std::numeric_limits<float>::max();
+
+    size_t i = 0;
+    for (; i + 1 < base_number; i += 2) {
+        const uint8_t* c0 = g_pq_base + i * M;
+        const uint8_t* c1 = g_pq_base + (i + 1) * M;
+
+        float d0 = lut[0][c0[0]] + lut[1][c0[1]] + lut[2][c0[2]] + lut[3][c0[3]] +
+                   lut[4][c0[4]] + lut[5][c0[5]] + lut[6][c0[6]] + lut[7][c0[7]];
+        float d1 = lut[0][c1[0]] + lut[1][c1[1]] + lut[2][c1[2]] + lut[3][c1[3]] +
+                   lut[4][c1[4]] + lut[5][c1[5]] + lut[6][c1[6]] + lut[7][c1[7]];
+
+        if (d0 < coarse_threshold) {
+            coarse_heap.push({d0, (uint32_t)i});
+            if (coarse_heap.size() > actual_p) coarse_heap.pop();
+            if (coarse_heap.size() == actual_p) coarse_threshold = coarse_heap.top().dist;
+        }
+        if (d1 < coarse_threshold) {
+            coarse_heap.push({d1, (uint32_t)(i + 1)});
+            if (coarse_heap.size() > actual_p) coarse_heap.pop();
+            if (coarse_heap.size() == actual_p) coarse_threshold = coarse_heap.top().dist;
+        }
+    }
+
+    for (; i < base_number; ++i) {
+        const uint8_t* c = g_pq_base + i * M;
+        float d = lut[0][c[0]] + lut[1][c[1]] + lut[2][c[2]] + lut[3][c[3]] +
+                  lut[4][c[4]] + lut[5][c[5]] + lut[6][c[6]] + lut[7][c[7]];
+        if (d < coarse_threshold) {
+            coarse_heap.push({d, (uint32_t)i});
+            if (coarse_heap.size() > actual_p) coarse_heap.pop();
+            if (coarse_heap.size() == actual_p) coarse_threshold = coarse_heap.top().dist;
+        }
+    }
+
+    std::vector<uint32_t> cand; 
+    cand.reserve(actual_p);
+    while (!coarse_heap.empty()) { cand.push_back(coarse_heap.top().id); coarse_heap.pop(); }
+
+    std::priority_queue<FineResult> fine_heap;
+    float current_threshold = std::numeric_limits<float>::max();
+
+    const simd8float32 q_v[12] = { 
+        simd8float32(query), simd8float32(query+8), simd8float32(query+16), simd8float32(query+24),
+        simd8float32(query+32), simd8float32(query+40), simd8float32(query+48), simd8float32(query+56),
+        simd8float32(query+64), simd8float32(query+72), simd8float32(query+80), simd8float32(query+88)
+    };
+
+    for (size_t c = 0; c < cand.size(); ++c) {
+        uint32_t id = cand[c];
+        if (c + 1 < cand.size()) {
+            __builtin_prefetch(base + cand[c + 1] * 96, 0, 3);
+        }
+
+        const float* b = base + id * 96;
+        simd8float32 s0, s1, s2, s3; 
+        s0.zero(); s1.zero(); s2.zero(); s3.zero();
+        
+        s0 = s0 + simd8float32(b + 0) * q_v[0];   s1 = s1 + simd8float32(b + 8) * q_v[1];
+        s2 = s2 + simd8float32(b + 16) * q_v[2]; s3 = s3 + simd8float32(b + 24) * q_v[3];
+        s0 = s0 + simd8float32(b + 32) * q_v[4]; s1 = s1 + simd8float32(b + 40) * q_v[5];
+        s2 = s2 + simd8float32(b + 48) * q_v[6]; s3 = s3 + simd8float32(b + 56) * q_v[7];
+        s0 = s0 + simd8float32(b + 64) * q_v[8]; s1 = s1 + simd8float32(b + 72) * q_v[9];
+        s2 = s2 + simd8float32(b + 80) * q_v[10];s3 = s3 + simd8float32(b + 88) * q_v[11];
+        
+        float dist = 1.0f - (s0 + s1 + s2 + s3).horizontal_sum();
+        
+        if (fine_heap.size() < k) {
+            fine_heap.push({dist, id});
+            if (fine_heap.size() == k) current_threshold = fine_heap.top().dist;
+        } else if (dist < current_threshold) {
+            fine_heap.pop();
+            fine_heap.push({dist, id});
+            current_threshold = fine_heap.top().dist;
+        }
+    }
+
+    std::priority_queue<std::pair<float, uint32_t>> res;
+    while (!fine_heap.empty()) {
+        res.emplace(fine_heap.top().dist, fine_heap.top().id);
+        fine_heap.pop();
+    }
+    return res;
+}

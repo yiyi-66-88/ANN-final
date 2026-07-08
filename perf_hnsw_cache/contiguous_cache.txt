@@ -1,0 +1,18 @@
+# started on Tue May 26 23:10:01 2026
+
+
+ Performance counter stats for 'mpirun -np 2 ./hnsw_mpi_shard_omp':
+
+   263,166,315,425      cycles:u                                                    
+   155,732,030,003      instructions:u            #    0.59  insn per cycle         
+    35,794,880,665      cache-references:u                                          
+     1,147,821,097      cache-misses:u            #    3.207 % of all cache refs    
+     1,944,778,353      LLC-loads:u                                                 
+       409,564,745      LLC-load-misses:u         #   21.06% of all LL-cache accesses
+
+      49.872767169 seconds time elapsed
+
+     101.898771000 seconds user
+       0.504883000 seconds sys
+
+

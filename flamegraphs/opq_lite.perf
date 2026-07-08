@@ -1,0 +1,1400 @@
+opq_lite_fastsc 3482405 5242863.504147:   10101010 cpu-clock:u: 
+	          40365c build_variance_balanced_permutation+0xdc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401e9b main+0x21b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.514248:   10101010 cpu-clock:u: 
+	          4036cc build_variance_balanced_permutation+0x14c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401e9b main+0x21b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.524347:   10101010 cpu-clock:u: 
+	          4036d0 build_variance_balanced_permutation+0x150 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401e9b main+0x21b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.534453:   10101010 cpu-clock:u: 
+	          403194 lazy_init_pq+0x324 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482406 5242863.537734:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.537992:   10101010 cpu-clock:u: 
+	          403478 lazy_init_pq+0x608 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.542364:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.542487:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.542528:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.542579:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.544548:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.545283:   10101010 cpu-clock:u: 
+	          403124 vld1q_f32+0x2b4 (inlined)
+	          403124 lazy_init_pq+0x2b4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.547834:   10101010 cpu-clock:u: 
+	          4030b0 vld1q_f32+0x240 (inlined)
+	          4030b0 lazy_init_pq+0x240 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.548092:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.552463:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.552726:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.552748:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.553155:   10101010 cpu-clock:u: 
+	          40346c lazy_init_pq+0x5fc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.554649:   10101010 cpu-clock:u: 
+	          4030b0 vld1q_f32+0x240 (inlined)
+	          4030b0 lazy_init_pq+0x240 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.555504:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.557936:   10101010 cpu-clock:u: 
+	          4031c4 lazy_init_pq+0x354 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.558194:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.562564:   10101010 cpu-clock:u: 
+	          40317c lazy_init_pq+0x30c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.562827:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.562858:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.563448:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.564750:   10101010 cpu-clock:u: 
+	          403134 vsubq_f32+0x2c4 (inlined)
+	          403134 lazy_init_pq+0x2c4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.565703:   10101010 cpu-clock:u: 
+	          4030e4 vld1q_f32+0x274 (inlined)
+	          4030e4 lazy_init_pq+0x274 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.568036:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.568294:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.572665:   10101010 cpu-clock:u: 
+	          4030b0 vld1q_f32+0x240 (inlined)
+	          4030b0 lazy_init_pq+0x240 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.572961:   10101010 cpu-clock:u: 
+	          403194 lazy_init_pq+0x324 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.573043:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.573694:   10101010 cpu-clock:u: 
+	          4030dc vld1q_f32+0x26c (inlined)
+	          4030dc lazy_init_pq+0x26c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.574851:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.575819:   10101010 cpu-clock:u: 
+	          4030b0 vld1q_f32+0x240 (inlined)
+	          4030b0 lazy_init_pq+0x240 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.578138:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.578396:   10101010 cpu-clock:u: 
+	          403134 vsubq_f32+0x2c4 (inlined)
+	          403134 lazy_init_pq+0x2c4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.582766:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.583250:   10101010 cpu-clock:u: 
+	          4030dc vld1q_f32+0x26c (inlined)
+	          4030dc lazy_init_pq+0x26c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.583425:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.583927:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.584952:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.585933:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.588496:   10101010 cpu-clock:u: 
+	          4030b0 vld1q_f32+0x240 (inlined)
+	          4030b0 lazy_init_pq+0x240 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.588616:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.592867:   10101010 cpu-clock:u: 
+	          403124 vld1q_f32+0x2b4 (inlined)
+	          403124 lazy_init_pq+0x2b4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.593532:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.593973:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.594205:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.595053:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.596048:   10101010 cpu-clock:u: 
+	          403194 lazy_init_pq+0x324 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.598598:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.598816:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.603099:   10101010 cpu-clock:u: 
+	          4031a4 lazy_init_pq+0x334 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.603639:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.604350:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.604458:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.605401:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.606150:   10101010 cpu-clock:u: 
+	          4031a4 lazy_init_pq+0x334 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.608698:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.608917:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.613197:   10101010 cpu-clock:u: 
+	          403194 lazy_init_pq+0x324 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.613748:   10101010 cpu-clock:u: 
+	          4030b0 vld1q_f32+0x240 (inlined)
+	          4030b0 lazy_init_pq+0x240 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.614470:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.614661:   10101010 cpu-clock:u: 
+	          403194 lazy_init_pq+0x324 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.615720:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.616263:   10101010 cpu-clock:u: 
+	          403194 lazy_init_pq+0x324 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.618799:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.619018:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.623439:   10101010 cpu-clock:u: 
+	          403184 lazy_init_pq+0x314 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.623849:   10101010 cpu-clock:u: 
+	          4034a0 lazy_init_pq+0x630 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.624653:   10101010 cpu-clock:u: 
+	          4030d8 vsubq_f32+0x268 (inlined)
+	          4030d8 lazy_init_pq+0x268 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.625821:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482408 5242863.626131:   10101010 cpu-clock:u: 
+	          40318c lazy_init_pq+0x31c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482412 5242863.626389:   10101010 cpu-clock:u: 
+	          403194 lazy_init_pq+0x324 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.628900:   10101010 cpu-clock:u: 
+	          40331c vld1q_f32+0x4ac (inlined)
+	          40331c lazy_init_pq+0x4ac (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.629119:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.633579:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.633957:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.634814:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.635921:   10101010 cpu-clock:u: 
+	          4033dc lazy_init_pq+0x56c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482408 5242863.636271:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482412 5242863.636810:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.639001:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.639219:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.643677:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.644063:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.644927:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.646023:   10101010 cpu-clock:u: 
+	          4033a4 vaddvq_f32+0x534 (inlined)
+	          4033a4 lazy_init_pq+0x534 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482408 5242863.646372:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482412 5242863.646912:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.649170:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.649578:   10101010 cpu-clock:u: 
+	          4033b4 lazy_init_pq+0x544 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.653778:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.654274:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.655037:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.656123:   10101010 cpu-clock:u: 
+	          4033cc lazy_init_pq+0x55c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482408 5242863.656473:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482412 5242863.657027:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.659303:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.659704:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.663906:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.664379:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.665144:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.666225:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482408 5242863.666608:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482412 5242863.667362:   10101010 cpu-clock:u: 
+	          4033cc lazy_init_pq+0x55c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.669432:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.669804:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.674006:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.674662:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.675556:   10101010 cpu-clock:u: 
+	          4033cc lazy_init_pq+0x55c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.676326:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482408 5242863.677235:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482412 5242863.677647:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.679565:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.679905:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.684107:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.684759:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.685669:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.686426:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.687757:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.687876:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.689664:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.690006:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.694208:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.694866:   10101010 cpu-clock:u: 
+	          403328 vsubq_f32+0x4b8 (inlined)
+	          403328 lazy_init_pq+0x4b8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.695776:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.696528:   10101010 cpu-clock:u: 
+	          4033b0 lazy_init_pq+0x540 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.697868:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.697974:   10101010 cpu-clock:u: 
+	          4033cc lazy_init_pq+0x55c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.699938:   10101010 cpu-clock:u: 
+	          4034b4 lazy_init_pq+0x644 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.700107:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.704308:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.704973:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.705877:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.706629:   10101010 cpu-clock:u: 
+	          4033b8 lazy_init_pq+0x548 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.707977:   10101010 cpu-clock:u: 
+	          4034a8 lazy_init_pq+0x638 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.708124:   10101010 cpu-clock:u: 
+	          4033dc lazy_init_pq+0x56c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482409 5242863.710054:   10101010 cpu-clock:u: 
+	          4033dc lazy_init_pq+0x56c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482406 5242863.710208:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.714411:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482407 5242863.715081:   10101010 cpu-clock:u: 
+	          403314 vld1q_f32+0x4a4 (inlined)
+	          403314 lazy_init_pq+0x4a4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482410 5242863.715986:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.716729:   10101010 cpu-clock:u: 
+	          4033c4 lazy_init_pq+0x554 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a442793 GOMP_parallel+0x53 (/usr/lib64/libgomp.so.1.0.0)
+	          40432f lazy_init_pq+0x9f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          401f7b main+0x2fb (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a26afff [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a26b0d7 __libc_start_main+0x93 (/usr/lib64/libc.so.6)
+	          40262f _start+0x2f (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482412 5242863.718080:   10101010 cpu-clock:u: 
+	          4033bc lazy_init_pq+0x54c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482408 5242863.718269:   10101010 cpu-clock:u: 
+	          403314 vld1q_f32+0x4a4 (inlined)
+	          403314 lazy_init_pq+0x4a4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482411 5242863.724511:   10101010 cpu-clock:u: 
+	          4032ec vld1q_f32+0x47c (inlined)
+	          4032ec lazy_init_pq+0x47c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	    ffff8a4497df [unknown] (/usr/lib64/libgomp.so.1.0.0)
+	    ffff8a2c2517 [unknown] (/usr/lib64/libc.so.6)
+	    ffff8a329d5b [unknown] (/usr/lib64/libc.so.6)
+
+opq_lite_fastsc 3482405 5242863.736105:   10101010 cpu-clock:u: 
+	          4058e8 pq_search_two_stage+0x768 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.746204:   10101010 cpu-clock:u: 
+	          4059a8 vaddq_f32+0x828 (inlined)
+	          4059a8 simd8float32::operator++0x828 (inlined)
+	          4059a8 pq_search_two_stage+0x828 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.756305:   10101010 cpu-clock:u: 
+	          4054e4 pq_search_two_stage+0x364 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.766407:   10101010 cpu-clock:u: 
+	          405538 pq_search_two_stage+0x3b8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.776507:   10101010 cpu-clock:u: 
+	          405548 pq_search_two_stage+0x3c8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.786609:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.796710:   10101010 cpu-clock:u: 
+	          405520 pq_search_two_stage+0x3a0 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.806810:   10101010 cpu-clock:u: 
+	          405504 pq_search_two_stage+0x384 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.816911:   10101010 cpu-clock:u: 
+	          405554 pq_search_two_stage+0x3d4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.827012:   10101010 cpu-clock:u: 
+	          4059c4 vld1q_f32+0x844 (inlined)
+	          4059c4 simd8float32::simd8float32+0x844 (inlined)
+	          4059c4 pq_search_two_stage+0x844 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.837114:   10101010 cpu-clock:u: 
+	          40556c pq_search_two_stage+0x3ec (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.847213:   10101010 cpu-clock:u: 
+	          405c94 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::emplace_back<CoarseResultU32>+0xb14 (inlined)
+	          405c94 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::push_back+0xb14 (inlined)
+	          405c94 pq_search_two_stage+0xb14 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.857316:   10101010 cpu-clock:u: 
+	          405528 pq_search_two_stage+0x3a8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.867416:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.877518:   10101010 cpu-clock:u: 
+	          405cc4 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::emplace_back<CoarseResultU32>+0xb44 (inlined)
+	          405cc4 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::push_back+0xb44 (inlined)
+	          405cc4 pq_search_two_stage+0xb44 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.887617:   10101010 cpu-clock:u: 
+	          40550c pq_search_two_stage+0x38c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.897719:   10101010 cpu-clock:u: 
+	          40554c pq_search_two_stage+0x3cc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.907820:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.917922:   10101010 cpu-clock:u: 
+	          4054bc pq_search_two_stage+0x33c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.928021:   10101010 cpu-clock:u: 
+	          405530 pq_search_two_stage+0x3b0 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.938123:   10101010 cpu-clock:u: 
+	          405a28 vaddq_f32+0x8a8 (inlined)
+	          405a28 simd8float32::operator++0x8a8 (inlined)
+	          405a28 pq_search_two_stage+0x8a8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.948224:   10101010 cpu-clock:u: 
+	          4040a0 std::__unguarded_partition<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xb0 (inlined)
+	          4040a0 std::__unguarded_partition_pivot<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xb0 (inlined)
+	          4040a0 std::__introselect<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, long, __gnu_cxx::__ops::_Iter_less_iter>+0xb0 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          405c1b std::nth_element<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xa9b (inlined)
+	          405c1b pq_search_two_stage+0xa9b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.958326:   10101010 cpu-clock:u: 
+	          40555c pq_search_two_stage+0x3dc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.968426:   10101010 cpu-clock:u: 
+	          405548 pq_search_two_stage+0x3c8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.978529:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.988628:   10101010 cpu-clock:u: 
+	          405538 pq_search_two_stage+0x3b8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242863.998730:   10101010 cpu-clock:u: 
+	          405544 pq_search_two_stage+0x3c4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.008829:   10101010 cpu-clock:u: 
+	          405a64 vaddq_f32+0x8e4 (inlined)
+	          405a64 simd8float32::operator++0x8e4 (inlined)
+	          405a64 pq_search_two_stage+0x8e4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.018933:   10101010 cpu-clock:u: 
+	          40555c pq_search_two_stage+0x3dc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.029031:   10101010 cpu-clock:u: 
+	          4054b8 pq_search_two_stage+0x338 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.039133:   10101010 cpu-clock:u: 
+	          405930 vaddq_f32+0x7b0 (inlined)
+	          405930 simd8float32::operator++0x7b0 (inlined)
+	          405930 pq_search_two_stage+0x7b0 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.049234:   10101010 cpu-clock:u: 
+	          4040a0 std::__unguarded_partition<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xb0 (inlined)
+	          4040a0 std::__unguarded_partition_pivot<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xb0 (inlined)
+	          4040a0 std::__introselect<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, long, __gnu_cxx::__ops::_Iter_less_iter>+0xb0 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          405c1b std::nth_element<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xa9b (inlined)
+	          405c1b pq_search_two_stage+0xa9b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.059333:   10101010 cpu-clock:u: 
+	          40554c pq_search_two_stage+0x3cc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.069438:   10101010 cpu-clock:u: 
+	          4054ec pq_search_two_stage+0x36c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.079535:   10101010 cpu-clock:u: 
+	          405548 pq_search_two_stage+0x3c8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.089643:   10101010 cpu-clock:u: 
+	          405930 vaddq_f32+0x7b0 (inlined)
+	          405930 simd8float32::operator++0x7b0 (inlined)
+	          405930 pq_search_two_stage+0x7b0 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.099739:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.109840:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.119941:   10101010 cpu-clock:u: 
+	          405538 pq_search_two_stage+0x3b8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.130042:   10101010 cpu-clock:u: 
+	          4054d0 pq_search_two_stage+0x350 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.140144:   10101010 cpu-clock:u: 
+	          40555c pq_search_two_stage+0x3dc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.150245:   10101010 cpu-clock:u: 
+	          4054ac pq_search_two_stage+0x32c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.160345:   10101010 cpu-clock:u: 
+	          405528 pq_search_two_stage+0x3a8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.170447:   10101010 cpu-clock:u: 
+	          405508 pq_search_two_stage+0x388 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.180547:   10101010 cpu-clock:u: 
+	          40556c pq_search_two_stage+0x3ec (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.190649:   10101010 cpu-clock:u: 
+	          40554c pq_search_two_stage+0x3cc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.200749:   10101010 cpu-clock:u: 
+	          4054c0 pq_search_two_stage+0x340 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.210851:   10101010 cpu-clock:u: 
+	          40554c pq_search_two_stage+0x3cc (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.221040:   10101010 cpu-clock:u: 
+	          405d30 pq_search_two_stage+0xbb0 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.231140:   10101010 cpu-clock:u: 
+	          405c64 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::emplace_back<CoarseResultU32>+0xae4 (inlined)
+	          405c64 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::push_back+0xae4 (inlined)
+	          405c64 pq_search_two_stage+0xae4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.241244:   10101010 cpu-clock:u: 
+	          405948 vaddq_f32+0x7c8 (inlined)
+	          405948 simd8float32::operator++0x7c8 (inlined)
+	          405948 pq_search_two_stage+0x7c8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.251340:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.261442:   10101010 cpu-clock:u: 
+	          405d8c std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::emplace_back<CoarseResultU32>+0xc0c (inlined)
+	          405d8c std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::push_back+0xc0c (inlined)
+	          405d8c pq_search_two_stage+0xc0c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.271542:   10101010 cpu-clock:u: 
+	          4040a8 std::__unguarded_partition<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xb8 (inlined)
+	          4040a8 std::__unguarded_partition_pivot<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xb8 (inlined)
+	          4040a8 std::__introselect<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, long, __gnu_cxx::__ops::_Iter_less_iter>+0xb8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          405c1b std::nth_element<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xa9b (inlined)
+	          405c1b pq_search_two_stage+0xa9b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.281644:   10101010 cpu-clock:u: 
+	          4054b0 pq_search_two_stage+0x330 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.291746:   10101010 cpu-clock:u: 
+	          4059b4 vaddq_f32+0x834 (inlined)
+	          4059b4 simd8float32::operator++0x834 (inlined)
+	          4059b4 pq_search_two_stage+0x834 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.301849:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.311947:   10101010 cpu-clock:u: 
+	          405a64 vaddq_f32+0x8e4 (inlined)
+	          405a64 simd8float32::operator++0x8e4 (inlined)
+	          405a64 pq_search_two_stage+0x8e4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.322051:   10101010 cpu-clock:u: 
+	          405968 vld1q_f32+0x7e8 (inlined)
+	          405968 simd8float32::simd8float32+0x7e8 (inlined)
+	          405968 pq_search_two_stage+0x7e8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.332149:   10101010 cpu-clock:u: 
+	          405528 pq_search_two_stage+0x3a8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.342251:   10101010 cpu-clock:u: 
+	          4040b4 std::swap<CoarseResultU32>+0xc4 (inlined)
+	          4040b4 std::iter_swap<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xc4 (inlined)
+	          4040b4 std::__unguarded_partition<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xc4 (inlined)
+	          4040b4 std::__unguarded_partition_pivot<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xc4 (inlined)
+	          4040b4 std::__introselect<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, long, __gnu_cxx::__ops::_Iter_less_iter>+0xc4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          405c1b std::nth_element<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xa9b (inlined)
+	          405c1b pq_search_two_stage+0xa9b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.352353:   10101010 cpu-clock:u: 
+	          405554 pq_search_two_stage+0x3d4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.362455:   10101010 cpu-clock:u: 
+	          4054d4 pq_search_two_stage+0x354 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.372554:   10101010 cpu-clock:u: 
+	          4054cc pq_search_two_stage+0x34c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.382657:   10101010 cpu-clock:u: 
+	          405f10 __gnu_cxx::new_allocator<CoarseResultU32>::construct<CoarseResultU32, CoarseResultU32>+0xd90 (inlined)
+	          405f10 std::allocator_traits<std::allocator<CoarseResultU32> >::construct<CoarseResultU32, CoarseResultU32>+0xd90 (inlined)
+	          405f10 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::emplace_back<CoarseResultU32>+0xd90 (inlined)
+	          405f10 std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::push_back+0xd90 (inlined)
+	          405f10 pq_search_two_stage+0xd90 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.392756:   10101010 cpu-clock:u: 
+	          4054e4 pq_search_two_stage+0x364 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.402858:   10101010 cpu-clock:u: 
+	          405448 pq_search_two_stage+0x2c8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.412959:   10101010 cpu-clock:u: 
+	          4059a8 vaddq_f32+0x828 (inlined)
+	          4059a8 simd8float32::operator++0x828 (inlined)
+	          4059a8 pq_search_two_stage+0x828 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.423062:   10101010 cpu-clock:u: 
+	          404080 std::__unguarded_partition<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0x90 (inlined)
+	          404080 std::__unguarded_partition_pivot<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0x90 (inlined)
+	          404080 std::__introselect<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, long, __gnu_cxx::__ops::_Iter_less_iter>+0x90 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          405c1b std::nth_element<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xa9b (inlined)
+	          405c1b pq_search_two_stage+0xa9b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.433162:   10101010 cpu-clock:u: 
+	          4055e0 pq_search_two_stage+0x460 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.443259:   10101010 cpu-clock:u: 
+	          4054b0 pq_search_two_stage+0x330 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.453363:   10101010 cpu-clock:u: 
+	          4040b4 std::swap<CoarseResultU32>+0xc4 (inlined)
+	          4040b4 std::iter_swap<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xc4 (inlined)
+	          4040b4 std::__unguarded_partition<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xc4 (inlined)
+	          4040b4 std::__unguarded_partition_pivot<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, __gnu_cxx::__ops::_Iter_less_iter>+0xc4 (inlined)
+	          4040b4 std::__introselect<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > >, long, __gnu_cxx::__ops::_Iter_less_iter>+0xc4 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          405c1b std::nth_element<__gnu_cxx::__normal_iterator<CoarseResultU32*, std::vector<CoarseResultU32, std::allocator<CoarseResultU32> > > >+0xa9b (inlined)
+	          405c1b pq_search_two_stage+0xa9b (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.463461:   10101010 cpu-clock:u: 
+	          4055f8 pq_search_two_stage+0x478 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.473565:   10101010 cpu-clock:u: 
+	          4059b4 vaddq_f32+0x834 (inlined)
+	          4059b4 simd8float32::operator++0x834 (inlined)
+	          4059b4 pq_search_two_stage+0x834 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.483665:   10101010 cpu-clock:u: 
+	          4054b0 pq_search_two_stage+0x330 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.493767:   10101010 cpu-clock:u: 
+	          405508 pq_search_two_stage+0x388 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.503866:   10101010 cpu-clock:u: 
+	          405938 vaddq_f32+0x7b8 (inlined)
+	          405938 simd8float32::operator++0x7b8 (inlined)
+	          405938 pq_search_two_stage+0x7b8 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.513969:   10101010 cpu-clock:u: 
+	          4054d0 pq_search_two_stage+0x350 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.524069:   10101010 cpu-clock:u: 
+	          405ddc __gnu_cxx::new_allocator<CoarseResultU32>::construct<CoarseResultU32, CoarseResultU32>+0xc5c (inlined)
+	          405ddc std::allocator_traits<std::allocator<CoarseResultU32> >::construct<CoarseResultU32, CoarseResultU32>+0xc5c (inlined)
+	          405ddc std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::emplace_back<CoarseResultU32>+0xc5c (inlined)
+	          405ddc std::vector<CoarseResultU32, std::allocator<CoarseResultU32> >::push_back+0xc5c (inlined)
+	          405ddc pq_search_two_stage+0xc5c (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.534171:   10101010 cpu-clock:u: 
+	          4054b0 pq_search_two_stage+0x330 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.544271:   10101010 cpu-clock:u: 
+	          4054b0 pq_search_two_stage+0x330 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+
+opq_lite_fastsc 3482405 5242864.554372:   10101010 cpu-clock:u: 
+	          4054b0 pq_search_two_stage+0x330 (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+	          40205b main+0x3db (/home/s2412419/ann/build_flame/opq_lite_fastscan)
+

@@ -10,6 +10,7 @@
 #include <list>
 #include <memory>
 
+
 namespace hnswlib {
 typedef unsigned int tableint;
 typedef unsigned int linklistsizeint;

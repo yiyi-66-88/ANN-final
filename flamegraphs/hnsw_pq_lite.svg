@@ -1,0 +1,2006 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="1200" height="390" onload="init(evt)" viewBox="0 0 1200 390" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+
+		// use GET parameters to restore a flamegraphs state.
+		var params = get_params();
+		if (params.x && params.y)
+			zoom(find_group(document.querySelector('[x="' + params.x + '"][y="' + params.y + '"]')));
+                if (params.s) search(params.s);
+	}
+
+	// event listeners
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom(true);
+			zoom(target);
+			if (!document.querySelector('.parent')) {
+				// we have basically done a clearzoom so clear the url
+				var params = get_params();
+				if (params.x) delete params.x;
+				if (params.y) delete params.y;
+				history.replaceState(null, null, parse_params(params));
+				unzoombtn.classList.add("hide");
+				return;
+			}
+
+			// set parameters for zoom state
+			var el = target.querySelector("rect");
+			if (el && el.attributes && el.attributes.y && el.attributes._orig_x) {
+				var params = get_params()
+				params.x = el.attributes._orig_x.value;
+				params.y = el.attributes.y.value;
+				history.replaceState(null, null, parse_params(params));
+			}
+		}
+		else if (e.target.id == "unzoom") clearzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+		else if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function get_params() {
+		var params = {};
+		var paramsarr = window.location.search.substr(1).split('&');
+		for (var i = 0; i < paramsarr.length; ++i) {
+			var tmp = paramsarr[i].split("=");
+			if (!tmp[0] || !tmp[1]) continue;
+			params[tmp[0]]  = decodeURIComponent(tmp[1]);
+		}
+		return params;
+	}
+	function parse_params(params) {
+		var uri = "?";
+		for (var key in params) {
+			uri += key + '=' + encodeURIComponent(params[key]) + '&';
+		}
+		if (uri.slice(-1) == "&")
+			uri = uri.substring(0, uri.length - 1);
+		if (uri == '?')
+			uri = window.location.href.split('?')[0];
+		return uri;
+	}
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		var sl = t.getSubStringLength(0, txt.length);
+		// check if only whitespace or if we can fit the entire string into width w
+		if (/^ *$/.test(txt) || sl < w)
+			return;
+
+		// this isn't perfect, but gives a good starting point
+		// and avoids calling getSubStringLength too often
+		var start = Math.floor((w/sl) * txt.length);
+		for (var x = start; x > 0; x = x-2) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom(dont_update_text) {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			if(!dont_update_text) update_text(el[i]);
+		}
+		search();
+	}
+	function clearzoom() {
+		unzoom();
+
+		// remove zoom state
+		var params = get_params();
+		if (params.x) delete params.x;
+		if (params.y) delete params.y;
+		history.replaceState(null, null, parse_params(params));
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+		var params = get_params();
+		delete params.s;
+		history.replaceState(null, null, parse_params(params));
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) search(term);
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (term) currentSearchTerm = term;
+		if (currentSearchTerm === null) return;
+
+		var re = new RegExp(currentSearchTerm, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+		var params = get_params();
+		params.s = currentSearchTerm;
+		history.replaceState(null, null, parse_params(params));
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="1200.0" height="390.0" fill="url(#background)"  />
+<text id="title" x="600.00" y="24" >Flame Graph</text>
+<text id="details" x="10.00" y="373" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="1090.00" y="24" >Search</text>
+<text id="ignorecase" x="1174.00" y="24" >ic</text>
+<text id="matched" x="1090.00" y="373" > </text>
+<g id="frames">
+<g >
+<title>std::deque&lt;hnswlib::VisitedList*, std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::push_front (40,404,040 samples, 0.05%)</title><rect x="1084.4" y="181" width="0.6" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="1087.42" y="191.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace_back&lt;float&amp;, unsigned int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="233.5" y="181" width="0.1" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="236.51" y="191.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_allocate (30,303,030 samples, 0.04%)</title><rect x="1113.9" y="149" width="0.4" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="1116.91" y="159.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="216.5" y="69" width="0.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="219.52" y="79.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_allocate (30,303,030 samples, 0.04%)</title><rect x="232.2" y="149" width="0.5" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="235.24" y="159.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_S_relocate (40,404,040 samples, 0.05%)</title><rect x="1114.5" y="149" width="0.5" height="15.0" fill="rgb(232,126,30)" rx="2" ry="2" />
+<text  x="1117.47" y="159.5" ></text>
+</g>
+<g >
+<title>vsubq_f32 (80,808,080 samples, 0.10%)</title><rect x="55.6" y="245" width="1.2" height="15.0" fill="rgb(214,43,10)" rx="2" ry="2" />
+<text  x="58.63" y="255.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::addPoint (10,101,010 samples, 0.01%)</title><rect x="1182.1" y="165" width="0.2" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="1185.14" y="175.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::~vector (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="181" width="0.1" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="1153.27" y="191.5" ></text>
+</g>
+<g >
+<title>pthread_mutex_lock (1,787,878,770 samples, 2.11%)</title><rect x="1152.1" y="133" width="24.8" height="15.0" fill="rgb(247,196,46)" rx="2" ry="2" />
+<text  x="1155.09" y="143.5" >p..</text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="217.6" y="53" width="0.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="220.64" y="63.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::allocate (30,303,030 samples, 0.04%)</title><rect x="1113.9" y="117" width="0.4" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="1116.91" y="127.5" ></text>
+</g>
+<g >
+<title>pthread_mutex_unlock@plt (10,101,010 samples, 0.01%)</title><rect x="1189.6" y="229" width="0.1" height="15.0" fill="rgb(247,194,46)" rx="2" ry="2" />
+<text  x="1192.58" y="239.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="226.6" y="117" width="0.2" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="229.63" y="127.5" ></text>
+</g>
+<g >
+<title>GOMP_parallel (181,818,180 samples, 0.21%)</title><rect x="1186.9" y="229" width="2.5" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="1189.91" y="239.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="133" width="0.1" height="15.0" fill="rgb(250,208,49)" rx="2" ry="2" />
+<text  x="1087.28" y="143.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::size (121,212,120 samples, 0.14%)</title><rect x="224.9" y="165" width="1.7" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="227.94" y="175.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::emplace&lt;float&amp;, int&amp;&gt; (20,202,020 samples, 0.02%)</title><rect x="37.5" y="229" width="0.3" height="15.0" fill="rgb(206,6,1)" rx="2" ry="2" />
+<text  x="40.52" y="239.5" ></text>
+</g>
+<g >
+<title>std::__pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (1,010,101,000 samples, 1.19%)</title><rect x="197.7" y="149" width="14.0" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="200.70" y="159.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst::operator (262,626,260 samples, 0.31%)</title><rect x="1125.8" y="117" width="3.7" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="1128.84" y="127.5" ></text>
+</g>
+<g >
+<title>GOMP_parallel (212,121,210 samples, 0.25%)</title><rect x="1182.7" y="229" width="2.9" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="1185.70" y="239.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="85" width="0.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1189.77" y="95.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::lock (1,898,989,880 samples, 2.24%)</title><rect x="1150.5" y="181" width="26.4" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="1153.55" y="191.5" >s..</text>
+</g>
+<g >
+<title>__gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::operator (20,202,020 samples, 0.02%)</title><rect x="1104.5" y="149" width="0.3" height="15.0" fill="rgb(223,82,19)" rx="2" ry="2" />
+<text  x="1107.50" y="159.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (40,404,040 samples, 0.05%)</title><rect x="216.8" y="117" width="0.6" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="219.80" y="127.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst::operator (20,202,020 samples, 0.02%)</title><rect x="1104.5" y="133" width="0.3" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="1107.50" y="143.5" ></text>
+</g>
+<g >
+<title>std::push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (515,151,510 samples, 0.61%)</title><rect x="1102.5" y="181" width="7.2" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="1105.54" y="191.5" ></text>
+</g>
+<g >
+<title>std::__detail::_Hash_code_base&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::__detail::_Select1st, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, false&gt;::_M_bucket_index (10,101,010 samples, 0.01%)</title><rect x="1182.4" y="133" width="0.2" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="1185.42" y="143.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="1114.3" y="85" width="0.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1117.33" y="95.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unique_lock (1,909,090,890 samples, 2.25%)</title><rect x="1150.4" y="197" width="26.5" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="1153.41" y="207.5" >s..</text>
+</g>
+<g >
+<title>std::pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (30,303,030 samples, 0.04%)</title><rect x="234.5" y="181" width="0.4" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="237.49" y="191.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float, unsigned int const&amp;&gt; (121,212,120 samples, 0.14%)</title><rect x="216.1" y="149" width="1.7" height="15.0" fill="rgb(244,182,43)" rx="2" ry="2" />
+<text  x="219.10" y="159.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unlock (10,101,010 samples, 0.01%)</title><rect x="1189.6" y="277" width="0.1" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="1192.58" y="287.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, float, unsigned int&amp;&gt; (60,606,060 samples, 0.07%)</title><rect x="1112.9" y="149" width="0.9" height="15.0" fill="rgb(215,48,11)" rx="2" ry="2" />
+<text  x="1115.92" y="159.5" ></text>
+</g>
+<g >
+<title>std::__uniq_ptr_impl&lt;hnswlib::VisitedListPool, std::default_delete&lt;hnswlib::VisitedListPool&gt; &gt;::_M_ptr (10,101,010 samples, 0.01%)</title><rect x="1181.3" y="165" width="0.1" height="15.0" fill="rgb(207,11,2)" rx="2" ry="2" />
+<text  x="1184.30" y="175.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::allocate (40,404,040 samples, 0.05%)</title><rect x="1084.4" y="133" width="0.6" height="15.0" fill="rgb(248,201,48)" rx="2" ry="2" />
+<text  x="1087.42" y="143.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::emplace&lt;float&amp;, unsigned int&amp;&gt; (1,252,525,240 samples, 1.48%)</title><rect x="1085.1" y="197" width="17.4" height="15.0" fill="rgb(237,150,36)" rx="2" ry="2" />
+<text  x="1088.13" y="207.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::allocate (10,101,010 samples, 0.01%)</title><rect x="1101.1" y="133" width="0.2" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="1104.13" y="143.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1114.3" y="133" width="0.2" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="1117.33" y="143.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::operator (40,404,040 samples, 0.05%)</title><rect x="1085.8" y="149" width="0.6" height="15.0" fill="rgb(223,82,19)" rx="2" ry="2" />
+<text  x="1088.83" y="159.5" ></text>
+</g>
+<g >
+<title>std::unordered_map&lt;unsigned long, unsigned int, std::hash&lt;unsigned long&gt;, std::equal_to&lt;unsigned long&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt; &gt;::find (10,101,010 samples, 0.01%)</title><rect x="1182.3" y="213" width="0.1" height="15.0" fill="rgb(206,8,2)" rx="2" ry="2" />
+<text  x="1185.28" y="223.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer (10,101,010 samples, 0.01%)</title><rect x="1189.4" y="245" width="0.2" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="1192.44" y="255.5" ></text>
+</g>
+<g >
+<title>operator delete (10,101,010 samples, 0.01%)</title><rect x="1102.0" y="101" width="0.1" height="15.0" fill="rgb(247,196,46)" rx="2" ry="2" />
+<text  x="1104.97" y="111.5" ></text>
+</g>
+<g >
+<title>malloc (30,303,030 samples, 0.04%)</title><rect x="1113.9" y="85" width="0.4" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="1116.91" y="95.5" ></text>
+</g>
+<g >
+<title>operator new (30,303,030 samples, 0.04%)</title><rect x="216.4" y="85" width="0.4" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="219.38" y="95.5" ></text>
+</g>
+<g >
+<title>std::pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (515,151,510 samples, 0.61%)</title><rect x="217.8" y="165" width="7.1" height="15.0" fill="rgb(248,200,48)" rx="2" ry="2" />
+<text  x="220.78" y="175.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::~HierarchicalNSW (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="245" width="0.1" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="1189.77" y="255.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayerST&lt;true, false&gt; (1,414,141,400 samples, 1.67%)</title><rect x="19.3" y="245" width="19.6" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="22.27" y="255.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (131,313,130 samples, 0.15%)</title><rect x="213.7" y="133" width="1.8" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="216.71" y="143.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer (111,111,110 samples, 0.13%)</title><rect x="1179.8" y="149" width="1.5" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="1182.75" y="159.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (151,515,150 samples, 0.18%)</title><rect x="206.1" y="101" width="2.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="209.13" y="111.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt; &gt; (30,303,030 samples, 0.04%)</title><rect x="1102.1" y="69" width="0.4" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="1105.11" y="79.5" ></text>
+</g>
+<g >
+<title>InnerProductDistance (10,101,010 samples, 0.01%)</title><rect x="1185.6" y="229" width="0.2" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="1188.65" y="239.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::allocate (30,303,030 samples, 0.04%)</title><rect x="1113.9" y="133" width="0.4" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="1116.91" y="143.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (10,101,010 samples, 0.01%)</title><rect x="213.3" y="133" width="0.1" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="216.29" y="143.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::pair&lt;float, true&gt; (40,404,040 samples, 0.05%)</title><rect x="215.5" y="117" width="0.6" height="15.0" fill="rgb(238,155,37)" rx="2" ry="2" />
+<text  x="218.53" y="127.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float&amp;, unsigned int&amp;&gt; (101,010,100 samples, 0.12%)</title><rect x="1101.1" y="165" width="1.4" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="1104.13" y="175.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (191,919,190 samples, 0.23%)</title><rect x="1086.4" y="149" width="2.7" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1089.39" y="159.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::pair&lt;float&amp;, unsigned int&amp;, true&gt; (20,202,020 samples, 0.02%)</title><rect x="1100.9" y="133" width="0.2" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="1103.85" y="143.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float, int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="37.8" y="197" width="0.1" height="15.0" fill="rgb(229,112,26)" rx="2" ry="2" />
+<text  x="40.80" y="207.5" ></text>
+</g>
+<g >
+<title>cfree (10,101,010 samples, 0.01%)</title><rect x="236.2" y="117" width="0.1" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="239.17" y="127.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::emplace&lt;float, unsigned int&amp;&gt; (60,606,060 samples, 0.07%)</title><rect x="233.6" y="197" width="0.9" height="15.0" fill="rgb(233,129,31)" rx="2" ry="2" />
+<text  x="236.65" y="207.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;hnswlib::VisitedList*&gt;::allocate (40,404,040 samples, 0.05%)</title><rect x="1084.4" y="117" width="0.6" height="15.0" fill="rgb(215,49,11)" rx="2" ry="2" />
+<text  x="1087.42" y="127.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::pop (30,303,030 samples, 0.04%)</title><rect x="234.5" y="197" width="0.4" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="237.49" y="207.5" ></text>
+</g>
+<g >
+<title>malloc (10,101,010 samples, 0.01%)</title><rect x="1101.1" y="85" width="0.2" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="1104.13" y="95.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::operator (262,626,260 samples, 0.31%)</title><rect x="1125.8" y="133" width="3.7" height="15.0" fill="rgb(243,175,41)" rx="2" ry="2" />
+<text  x="1128.84" y="143.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt; &gt; (40,404,040 samples, 0.05%)</title><rect x="1114.5" y="53" width="0.5" height="15.0" fill="rgb(213,40,9)" rx="2" ry="2" />
+<text  x="1117.47" y="63.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt;::size (10,101,010 samples, 0.01%)</title><rect x="236.0" y="197" width="0.2" height="15.0" fill="rgb(224,90,21)" rx="2" ry="2" />
+<text  x="239.03" y="207.5" ></text>
+</g>
+<g >
+<title>cfree (10,101,010 samples, 0.01%)</title><rect x="226.6" y="85" width="0.2" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="229.63" y="95.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::emplace&lt;float, unsigned int&amp;&gt; (20,202,020 samples, 0.02%)</title><rect x="197.3" y="181" width="0.3" height="15.0" fill="rgb(233,129,31)" rx="2" ry="2" />
+<text  x="200.28" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::getDataByInternalId (10,101,010 samples, 0.01%)</title><rect x="37.2" y="229" width="0.2" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="40.24" y="239.5" ></text>
+</g>
+<g >
+<title>pthread_mutex_lock (50,505,050 samples, 0.06%)</title><rect x="234.9" y="133" width="0.7" height="15.0" fill="rgb(247,196,46)" rx="2" ry="2" />
+<text  x="237.91" y="143.5" ></text>
+</g>
+<g >
+<title>malloc (20,202,020 samples, 0.02%)</title><rect x="234.2" y="85" width="0.3" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="237.21" y="95.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (212,121,210 samples, 0.25%)</title><rect x="201.1" y="117" width="2.9" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="204.07" y="127.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchKnn (303,030,300 samples, 0.36%)</title><rect x="1182.6" y="245" width="4.2" height="15.0" fill="rgb(247,197,47)" rx="2" ry="2" />
+<text  x="1185.56" y="255.5" ></text>
+</g>
+<g >
+<title>std::__relocate_object_a&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (30,303,030 samples, 0.04%)</title><rect x="1102.1" y="85" width="0.4" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="1105.11" y="95.5" ></text>
+</g>
+<g >
+<title>malloc (10,101,010 samples, 0.01%)</title><rect x="216.7" y="69" width="0.1" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="219.66" y="79.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="226.6" y="101" width="0.2" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="229.63" y="111.5" ></text>
+</g>
+<g >
+<title>std::deque&lt;hnswlib::VisitedList*, std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::_M_pop_front_aux (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="165" width="0.1" height="15.0" fill="rgb(248,199,47)" rx="2" ry="2" />
+<text  x="1087.28" y="175.5" ></text>
+</g>
+<g >
+<title>std::__pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (70,707,070 samples, 0.08%)</title><rect x="37.9" y="197" width="1.0" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="40.94" y="207.5" ></text>
+</g>
+<g >
+<title>operator new (10,101,010 samples, 0.01%)</title><rect x="37.8" y="133" width="0.1" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="40.80" y="143.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace_back&lt;float, unsigned int const&amp;&gt; (161,616,160 samples, 0.19%)</title><rect x="215.5" y="165" width="2.3" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="218.53" y="175.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float&amp;, int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="37.7" y="197" width="0.1" height="15.0" fill="rgb(233,133,31)" rx="2" ry="2" />
+<text  x="40.66" y="207.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unique_lock (10,101,010 samples, 0.01%)</title><rect x="1085.0" y="181" width="0.1" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="1087.99" y="191.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (10,101,010 samples, 0.01%)</title><rect x="1189.9" y="293" width="0.1" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="1192.86" y="303.5" ></text>
+</g>
+<g >
+<title>std::__relocate_a&lt;std::pair&lt;float, unsigned int&gt;*, std::pair&lt;float, unsigned int&gt;*, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (40,404,040 samples, 0.05%)</title><rect x="1114.5" y="117" width="0.5" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="1117.47" y="127.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt; (161,616,160 samples, 0.19%)</title><rect x="213.3" y="149" width="2.2" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="216.29" y="159.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt;::~_Vector_base (10,101,010 samples, 0.01%)</title><rect x="236.2" y="181" width="0.1" height="15.0" fill="rgb(214,41,9)" rx="2" ry="2" />
+<text  x="239.17" y="191.5" ></text>
+</g>
+<g >
+<title>cfree (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="101" width="0.1" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="1087.28" y="111.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::getDataByInternalId (1,212,121,200 samples, 1.43%)</title><rect x="1057.9" y="197" width="16.8" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="1060.89" y="207.5" ></text>
+</g>
+<g >
+<title>std::__relocate_a&lt;std::pair&lt;float, unsigned int&gt;*, std::pair&lt;float, unsigned int&gt;*, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (30,303,030 samples, 0.04%)</title><rect x="1102.1" y="117" width="0.4" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="1105.11" y="127.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (20,202,020 samples, 0.02%)</title><rect x="223.0" y="101" width="0.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="225.98" y="111.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt;::~vector (10,101,010 samples, 0.01%)</title><rect x="236.2" y="197" width="0.1" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="239.17" y="207.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::end (313,131,310 samples, 0.37%)</title><rect x="226.8" y="181" width="4.3" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="229.77" y="191.5" ></text>
+</g>
+<g >
+<title>std::__pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (20,202,020 samples, 0.02%)</title><rect x="1186.5" y="197" width="0.3" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="1189.49" y="207.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::~_Hashtable (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="213" width="0.1" height="15.0" fill="rgb(216,53,12)" rx="2" ry="2" />
+<text  x="1189.77" y="223.5" ></text>
+</g>
+<g >
+<title>std::push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (282,828,280 samples, 0.33%)</title><rect x="1085.1" y="181" width="4.0" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="1088.13" y="191.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (20,202,020 samples, 0.02%)</title><rect x="205.8" y="101" width="0.3" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="208.85" y="111.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::mutex, std::allocator&lt;std::mutex&gt; &gt;::operator[] (10,101,010 samples, 0.01%)</title><rect x="1181.4" y="197" width="0.2" height="15.0" fill="rgb(253,224,53)" rx="2" ry="2" />
+<text  x="1184.44" y="207.5" ></text>
+</g>
+<g >
+<title>cfree (40,404,040 samples, 0.05%)</title><rect x="216.8" y="85" width="0.6" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="219.80" y="95.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::allocate (20,202,020 samples, 0.02%)</title><rect x="234.2" y="133" width="0.3" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="237.21" y="143.5" ></text>
+</g>
+<g >
+<title>std::mutex::unlock (111,111,110 samples, 0.13%)</title><rect x="1179.8" y="165" width="1.5" height="15.0" fill="rgb(227,105,25)" rx="2" ry="2" />
+<text  x="1182.75" y="175.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (20,202,020 samples, 0.02%)</title><rect x="232.8" y="85" width="0.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="235.80" y="95.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::lock (30,303,030 samples, 0.04%)</title><rect x="1181.6" y="197" width="0.4" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="1184.58" y="207.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt;::_M_deallocate (10,101,010 samples, 0.01%)</title><rect x="236.2" y="165" width="0.1" height="15.0" fill="rgb(230,117,28)" rx="2" ry="2" />
+<text  x="239.17" y="175.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::~vector (10,101,010 samples, 0.01%)</title><rect x="233.4" y="181" width="0.1" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="236.36" y="191.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (10,101,010 samples, 0.01%)</title><rect x="37.5" y="181" width="0.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="40.52" y="191.5" ></text>
+</g>
+<g >
+<title>operator new (30,303,030 samples, 0.04%)</title><rect x="1113.9" y="101" width="0.4" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="1116.91" y="111.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::~priority_queue (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="197" width="0.1" height="15.0" fill="rgb(235,140,33)" rx="2" ry="2" />
+<text  x="1153.27" y="207.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="233.4" y="133" width="0.1" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="236.36" y="143.5" ></text>
+</g>
+<g >
+<title>cfree (30,303,030 samples, 0.04%)</title><rect x="232.7" y="101" width="0.4" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="235.66" y="111.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchKnn (1,414,141,400 samples, 1.67%)</title><rect x="19.3" y="261" width="19.6" height="15.0" fill="rgb(247,197,47)" rx="2" ry="2" />
+<text  x="22.27" y="271.5" ></text>
+</g>
+<g >
+<title>std::unordered_map&lt;unsigned long, unsigned int, std::hash&lt;unsigned long&gt;, std::equal_to&lt;unsigned long&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt; &gt;::operator[] (10,101,010 samples, 0.01%)</title><rect x="1182.4" y="213" width="0.2" height="15.0" fill="rgb(253,221,53)" rx="2" ry="2" />
+<text  x="1185.42" y="223.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (10,101,010 samples, 0.01%)</title><rect x="1114.3" y="149" width="0.2" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="1117.33" y="159.5" ></text>
+</g>
+<g >
+<title>malloc@plt (10,101,010 samples, 0.01%)</title><rect x="1189.7" y="293" width="0.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="1192.72" y="303.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace_back&lt;float&amp;, int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="37.7" y="213" width="0.1" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="40.66" y="223.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (20,202,020 samples, 0.02%)</title><rect x="234.5" y="133" width="0.3" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="237.49" y="143.5" ></text>
+</g>
+<g >
+<title>hnswlib::VisitedListPool::getFreeVisitedList (10,101,010 samples, 0.01%)</title><rect x="37.4" y="229" width="0.1" height="15.0" fill="rgb(224,87,20)" rx="2" ry="2" />
+<text  x="40.38" y="239.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (60,606,060 samples, 0.07%)</title><rect x="219.3" y="117" width="0.9" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="222.33" y="127.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::allocate (10,101,010 samples, 0.01%)</title><rect x="37.8" y="149" width="0.1" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="40.80" y="159.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float, unsigned int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="1189.9" y="309" width="0.1" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="1192.86" y="319.5" ></text>
+</g>
+<g >
+<title>std::unique_ptr&lt;hnswlib::VisitedListPool, std::default_delete&lt;hnswlib::VisitedListPool&gt; &gt;::get (10,101,010 samples, 0.01%)</title><rect x="1181.3" y="181" width="0.1" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="1184.30" y="191.5" ></text>
+</g>
+<g >
+<title>malloc (30,303,030 samples, 0.04%)</title><rect x="232.2" y="85" width="0.5" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="235.24" y="95.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (60,606,060 samples, 0.07%)</title><rect x="1101.3" y="117" width="0.8" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="1104.27" y="127.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (20,202,020 samples, 0.02%)</title><rect x="1186.5" y="165" width="0.3" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="1189.49" y="175.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="235.6" y="133" width="0.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="238.61" y="143.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::size (10,101,010 samples, 0.01%)</title><rect x="1150.1" y="197" width="0.2" height="15.0" fill="rgb(248,201,48)" rx="2" ry="2" />
+<text  x="1153.13" y="207.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="233.4" y="117" width="0.1" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="236.36" y="127.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::allocate (10,101,010 samples, 0.01%)</title><rect x="37.8" y="165" width="0.1" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="40.80" y="175.5" ></text>
+</g>
+<g >
+<title>cfree (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="101" width="0.1" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="1189.77" y="111.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::__detail::_Hash_node&lt;std::pair&lt;unsigned long const, unsigned int&gt;, false&gt; &gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="133" width="0.1" height="15.0" fill="rgb(235,140,33)" rx="2" ry="2" />
+<text  x="1189.77" y="143.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator-- (60,606,060 samples, 0.07%)</title><rect x="217.8" y="149" width="0.8" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="220.78" y="159.5" ></text>
+</g>
+<g >
+<title>std::operator&lt; &lt;float, unsigned int&gt; (131,313,130 samples, 0.15%)</title><rect x="220.2" y="85" width="1.8" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="223.17" y="95.5" ></text>
+</g>
+<g >
+<title>std::pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (1,020,202,010 samples, 1.20%)</title><rect x="197.6" y="165" width="14.1" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="200.56" y="175.5" ></text>
+</g>
+<g >
+<title>std::__relocate_a_1&lt;std::pair&lt;float, unsigned int&gt;*, std::pair&lt;float, unsigned int&gt;*, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (40,404,040 samples, 0.05%)</title><rect x="1114.5" y="101" width="0.5" height="15.0" fill="rgb(233,129,30)" rx="2" ry="2" />
+<text  x="1117.47" y="111.5" ></text>
+</g>
+<g >
+<title>malloc (10,101,010 samples, 0.01%)</title><rect x="233.5" y="85" width="0.1" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="236.51" y="95.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::lock (10,101,010 samples, 0.01%)</title><rect x="1085.0" y="165" width="0.1" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="1087.99" y="175.5" ></text>
+</g>
+<g >
+<title>operator new (20,202,020 samples, 0.02%)</title><rect x="234.2" y="101" width="0.3" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="237.21" y="111.5" ></text>
+</g>
+<g >
+<title>std::__relocate_a&lt;std::pair&lt;float, unsigned int&gt;*, std::pair&lt;float, unsigned int&gt;*, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="217.6" y="101" width="0.2" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="220.64" y="111.5" ></text>
+</g>
+<g >
+<title>std::__detail::_Hashtable_alloc&lt;std::allocator&lt;std::__detail::_Hash_node&lt;std::pair&lt;unsigned long const, unsigned int&gt;, false&gt; &gt; &gt;::_M_deallocate_nodes (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="181" width="0.1" height="15.0" fill="rgb(234,134,32)" rx="2" ry="2" />
+<text  x="1189.77" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::getDataByInternalId (787,878,780 samples, 0.93%)</title><rect x="186.3" y="181" width="11.0" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="189.33" y="191.5" ></text>
+</g>
+<g >
+<title>std::__adjust_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (30,303,030 samples, 0.04%)</title><rect x="234.5" y="149" width="0.4" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="237.49" y="159.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::_M_rehash (10,101,010 samples, 0.01%)</title><rect x="1182.4" y="165" width="0.2" height="15.0" fill="rgb(232,128,30)" rx="2" ry="2" />
+<text  x="1185.42" y="175.5" ></text>
+</g>
+<g >
+<title>InnerProductDistance (1,090,909,080 samples, 1.28%)</title><rect x="22.1" y="229" width="15.1" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="25.07" y="239.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::begin (30,303,030 samples, 0.04%)</title><rect x="1089.1" y="181" width="0.4" height="15.0" fill="rgb(227,104,25)" rx="2" ry="2" />
+<text  x="1092.06" y="191.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::pop (2,525,252,500 samples, 2.97%)</title><rect x="1115.0" y="197" width="35.1" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="1118.03" y="207.5" >st..</text>
+</g>
+<g >
+<title>__libc_start_main (81,494,948,680 samples, 95.99%)</title><rect x="56.8" y="293" width="1132.6" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="59.75" y="303.5" >__libc_start_main</text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (10,101,010 samples, 0.01%)</title><rect x="224.8" y="133" width="0.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="227.80" y="143.5" ></text>
+</g>
+<g >
+<title>std::less&lt;std::pair&lt;float, unsigned int&gt; &gt;::operator (30,303,030 samples, 0.04%)</title><rect x="222.6" y="85" width="0.4" height="15.0" fill="rgb(249,202,48)" rx="2" ry="2" />
+<text  x="225.55" y="95.5" ></text>
+</g>
+<g >
+<title>std::__adjust_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (999,999,990 samples, 1.18%)</title><rect x="197.8" y="133" width="13.9" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="200.85" y="143.5" ></text>
+</g>
+<g >
+<title>std::mutex::unlock (10,101,010 samples, 0.01%)</title><rect x="1189.6" y="261" width="0.1" height="15.0" fill="rgb(227,105,25)" rx="2" ry="2" />
+<text  x="1192.58" y="271.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::get_linklist0 (10,101,010 samples, 0.01%)</title><rect x="1077.1" y="197" width="0.2" height="15.0" fill="rgb(236,144,34)" rx="2" ry="2" />
+<text  x="1080.12" y="207.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace_back&lt;float&amp;, unsigned int&amp;&gt; (939,393,930 samples, 1.11%)</title><rect x="1089.5" y="181" width="13.0" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="1092.48" y="191.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (353,535,350 samples, 0.42%)</title><rect x="1104.8" y="149" width="4.9" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1107.78" y="159.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt; &gt; (40,404,040 samples, 0.05%)</title><rect x="1114.5" y="69" width="0.5" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="1117.47" y="79.5" ></text>
+</g>
+<g >
+<title>InnerProductDistance (191,919,190 samples, 0.23%)</title><rect x="1183.0" y="181" width="2.6" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="1185.98" y="191.5" ></text>
+</g>
+<g >
+<title>vld1q_f32 (242,424,240 samples, 0.29%)</title><rect x="52.3" y="245" width="3.3" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="55.26" y="255.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::_M_insert_unique_node (10,101,010 samples, 0.01%)</title><rect x="1182.4" y="181" width="0.2" height="15.0" fill="rgb(228,108,26)" rx="2" ry="2" />
+<text  x="1185.42" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer (68,010,100,330 samples, 80.11%)</title><rect x="236.3" y="213" width="945.3" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="239.31" y="223.5" >hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer</text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::~unique_lock (313,131,310 samples, 0.37%)</title><rect x="1176.9" y="197" width="4.4" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="1179.94" y="207.5" ></text>
+</g>
+<g >
+<title>std::operator&lt; &lt;float, unsigned int&gt; (30,303,030 samples, 0.04%)</title><rect x="222.6" y="69" width="0.4" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="225.55" y="79.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::lock (50,505,050 samples, 0.06%)</title><rect x="234.9" y="181" width="0.7" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="237.91" y="191.5" ></text>
+</g>
+<g >
+<title>operator new (30,303,030 samples, 0.04%)</title><rect x="232.2" y="101" width="0.5" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="235.24" y="111.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::size (10,101,010 samples, 0.01%)</title><rect x="1150.1" y="181" width="0.2" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="1153.13" y="191.5" ></text>
+</g>
+<g >
+<title>std::push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (10,101,010 samples, 0.01%)</title><rect x="37.5" y="213" width="0.2" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="40.52" y="223.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (40,404,040 samples, 0.05%)</title><rect x="216.8" y="133" width="0.6" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="219.80" y="143.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::addPoint (80,999,999,190 samples, 95.41%)</title><rect x="56.8" y="245" width="1125.8" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="59.75" y="255.5" >hnswlib::HierarchicalNSW&lt;float&gt;::addPoint</text>
+</g>
+<g >
+<title>__gnu_cxx::__ops::_Iter_comp_iter&lt;std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::operator (131,313,130 samples, 0.15%)</title><rect x="220.2" y="117" width="1.8" height="15.0" fill="rgb(230,117,28)" rx="2" ry="2" />
+<text  x="223.17" y="127.5" ></text>
+</g>
+<g >
+<title>std::unordered_map&lt;unsigned long, unsigned int, std::hash&lt;unsigned long&gt;, std::equal_to&lt;unsigned long&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt; &gt;::~unordered_map (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="229" width="0.1" height="15.0" fill="rgb(215,49,11)" rx="2" ry="2" />
+<text  x="1189.77" y="239.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (3,363,636,330 samples, 3.96%)</title><rect x="10.0" y="309" width="46.8" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="13.00" y="319.5" >[lib..</text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;unsigned int&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="236.2" y="149" width="0.1" height="15.0" fill="rgb(231,121,29)" rx="2" ry="2" />
+<text  x="239.17" y="159.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::size (121,212,120 samples, 0.14%)</title><rect x="224.9" y="181" width="1.7" height="15.0" fill="rgb(236,143,34)" rx="2" ry="2" />
+<text  x="227.94" y="191.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::operator (80,808,080 samples, 0.10%)</title><rect x="204.0" y="117" width="1.1" height="15.0" fill="rgb(243,175,41)" rx="2" ry="2" />
+<text  x="207.02" y="127.5" ></text>
+</g>
+<g >
+<title>pthread_mutex_unlock (40,404,040 samples, 0.05%)</title><rect x="1180.7" y="133" width="0.6" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="1183.73" y="143.5" ></text>
+</g>
+<g >
+<title>std::deque&lt;hnswlib::VisitedList*, std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::_M_push_front_aux&lt;hnswlib::VisitedList* const&amp;&gt; (40,404,040 samples, 0.05%)</title><rect x="1084.4" y="165" width="0.6" height="15.0" fill="rgb(230,118,28)" rx="2" ry="2" />
+<text  x="1087.42" y="175.5" ></text>
+</g>
+<g >
+<title>InnerProductDistance (53,929,292,390 samples, 63.52%)</title><rect x="308.3" y="197" width="749.6" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="311.33" y="207.5" >InnerProductDistance</text>
+</g>
+<g >
+<title>all (84,898,989,050 samples, 100%)</title><rect x="10.0" y="341" width="1180.0" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="13.00" y="351.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace_back&lt;float, unsigned int&amp;&gt; (20,202,020 samples, 0.02%)</title><rect x="234.2" y="181" width="0.3" height="15.0" fill="rgb(236,143,34)" rx="2" ry="2" />
+<text  x="237.21" y="191.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float, unsigned int&amp;&gt; (90,909,090 samples, 0.11%)</title><rect x="1113.8" y="165" width="1.2" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="1116.77" y="175.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (30,303,030 samples, 0.04%)</title><rect x="232.7" y="133" width="0.4" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="235.66" y="143.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::__detail::_Hash_node&lt;std::pair&lt;unsigned long const, unsigned int&gt;, false&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="117" width="0.1" height="15.0" fill="rgb(252,219,52)" rx="2" ry="2" />
+<text  x="1189.77" y="127.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (252,525,250 samples, 0.30%)</title><rect x="208.2" y="117" width="3.5" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="211.23" y="127.5" ></text>
+</g>
+<g >
+<title>hnswlib::InnerProductDistance (53,929,292,390 samples, 63.52%)</title><rect x="308.3" y="181" width="749.6" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="311.33" y="191.5" >hnswlib::InnerProductDistance</text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_allocate (10,101,010 samples, 0.01%)</title><rect x="1101.1" y="149" width="0.2" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="1104.13" y="159.5" ></text>
+</g>
+<g >
+<title>std::mutex::lock (30,303,030 samples, 0.04%)</title><rect x="1181.6" y="181" width="0.4" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="1184.58" y="191.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="236.2" y="101" width="0.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="239.17" y="111.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (646,464,640 samples, 0.76%)</title><rect x="1129.5" y="133" width="9.0" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="1132.49" y="143.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::mutuallyConnectNewElement (10,101,010 samples, 0.01%)</title><rect x="235.6" y="149" width="0.2" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="238.61" y="159.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unlock (10,101,010 samples, 0.01%)</title><rect x="235.6" y="181" width="0.2" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="238.61" y="191.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::~unique_lock (20,202,020 samples, 0.02%)</title><rect x="1182.0" y="213" width="0.3" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="1185.00" y="223.5" ></text>
+</g>
+<g >
+<title>operator new (10,101,010 samples, 0.01%)</title><rect x="1101.1" y="101" width="0.2" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="1104.13" y="111.5" ></text>
+</g>
+<g >
+<title>std::_Deque_base&lt;hnswlib::VisitedList*, std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::_M_deallocate_node (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="149" width="0.1" height="15.0" fill="rgb(249,202,48)" rx="2" ry="2" />
+<text  x="1087.28" y="159.5" ></text>
+</g>
+<g >
+<title>__gthread_mutex_lock (101,010,100 samples, 0.12%)</title><rect x="1150.7" y="149" width="1.4" height="15.0" fill="rgb(228,107,25)" rx="2" ry="2" />
+<text  x="1153.69" y="159.5" ></text>
+</g>
+<g >
+<title>std::__relocate_a_1&lt;std::pair&lt;float, unsigned int&gt;*, std::pair&lt;float, unsigned int&gt;*, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (30,303,030 samples, 0.04%)</title><rect x="1102.1" y="101" width="0.4" height="15.0" fill="rgb(233,129,30)" rx="2" ry="2" />
+<text  x="1105.11" y="111.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::allocate (40,404,040 samples, 0.05%)</title><rect x="216.2" y="117" width="0.6" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="219.24" y="127.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="149" width="0.1" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="1153.27" y="159.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::size (10,101,010 samples, 0.01%)</title><rect x="217.5" y="117" width="0.1" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="220.50" y="127.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, float, unsigned int const&amp;&gt; (40,404,040 samples, 0.05%)</title><rect x="215.5" y="133" width="0.6" height="15.0" fill="rgb(249,204,48)" rx="2" ry="2" />
+<text  x="218.53" y="143.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (484,848,480 samples, 0.57%)</title><rect x="1131.7" y="117" width="6.8" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1134.74" y="127.5" ></text>
+</g>
+<g >
+<title>std::mutex::lock (10,101,010 samples, 0.01%)</title><rect x="1189.4" y="261" width="0.2" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="1192.44" y="271.5" ></text>
+</g>
+<g >
+<title>hnswlib::InnerProductDistance (7,121,212,050 samples, 8.39%)</title><rect x="87.4" y="165" width="98.9" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="90.36" y="175.5" >hnswlib::In..</text>
+</g>
+<g >
+<title>std::mutex::lock (1,888,888,870 samples, 2.22%)</title><rect x="1150.7" y="165" width="26.2" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="1153.69" y="175.5" >s..</text>
+</g>
+<g >
+<title>InnerProductDistance (1,424,242,410 samples, 1.68%)</title><rect x="60.0" y="213" width="19.8" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="62.98" y="223.5" ></text>
+</g>
+<g >
+<title>std::__pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (2,505,050,480 samples, 2.95%)</title><rect x="1115.2" y="165" width="34.8" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="1118.17" y="175.5" >st..</text>
+</g>
+<g >
+<title>operator new (10,101,010 samples, 0.01%)</title><rect x="1189.7" y="309" width="0.2" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="1192.72" y="319.5" ></text>
+</g>
+<g >
+<title>main (81,494,948,680 samples, 95.99%)</title><rect x="56.8" y="261" width="1132.6" height="15.0" fill="rgb(243,179,42)" rx="2" ry="2" />
+<text  x="59.75" y="271.5" >main</text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="85" width="0.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1153.27" y="95.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="233.4" y="85" width="0.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="236.36" y="95.5" ></text>
+</g>
+<g >
+<title>std::__adjust_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (20,202,020 samples, 0.02%)</title><rect x="1186.5" y="181" width="0.3" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="1189.49" y="191.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace_back&lt;float, int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="37.8" y="213" width="0.1" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="40.80" y="223.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unique_lock (30,303,030 samples, 0.04%)</title><rect x="1181.6" y="213" width="0.4" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="1184.58" y="223.5" ></text>
+</g>
+<g >
+<title>std::mutex::lock (10,101,010 samples, 0.01%)</title><rect x="1085.0" y="149" width="0.1" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="1087.99" y="159.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__ops::_Iter_comp_val&lt;std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::operator (30,303,030 samples, 0.04%)</title><rect x="222.6" y="101" width="0.4" height="15.0" fill="rgb(210,25,5)" rx="2" ry="2" />
+<text  x="225.55" y="111.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::size (10,101,010 samples, 0.01%)</title><rect x="233.2" y="181" width="0.2" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="236.22" y="191.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::pop (70,707,070 samples, 0.08%)</title><rect x="37.9" y="229" width="1.0" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="40.94" y="239.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::emplace&lt;float, unsigned int&amp;&gt; (898,989,890 samples, 1.06%)</title><rect x="1102.5" y="197" width="12.5" height="15.0" fill="rgb(233,129,31)" rx="2" ry="2" />
+<text  x="1105.54" y="207.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, float, unsigned int const&amp;&gt; (40,404,040 samples, 0.05%)</title><rect x="215.5" y="149" width="0.6" height="15.0" fill="rgb(232,126,30)" rx="2" ry="2" />
+<text  x="218.53" y="159.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::~_Vector_base (10,101,010 samples, 0.01%)</title><rect x="233.4" y="165" width="0.1" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="236.36" y="175.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::allocate (40,404,040 samples, 0.05%)</title><rect x="216.2" y="101" width="0.6" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="219.24" y="111.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (111,111,110 samples, 0.13%)</title><rect x="223.3" y="117" width="1.5" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="226.26" y="127.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (414,141,410 samples, 0.49%)</title><rect x="1120.1" y="133" width="5.7" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="1123.08" y="143.5" ></text>
+</g>
+<g >
+<title>cfree (10,101,010 samples, 0.01%)</title><rect x="1114.3" y="101" width="0.2" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="1117.33" y="111.5" ></text>
+</g>
+<g >
+<title>cfree (50,505,050 samples, 0.06%)</title><rect x="1101.3" y="101" width="0.7" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="1104.27" y="111.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1189.9" y="277" width="0.1" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="1192.86" y="287.5" ></text>
+</g>
+<g >
+<title>std::push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (20,202,020 samples, 0.02%)</title><rect x="197.3" y="165" width="0.3" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="200.28" y="175.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchKnn (212,121,210 samples, 0.25%)</title><rect x="1182.7" y="213" width="2.9" height="15.0" fill="rgb(247,197,47)" rx="2" ry="2" />
+<text  x="1185.70" y="223.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::allocate (10,101,010 samples, 0.01%)</title><rect x="233.5" y="117" width="0.1" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="236.51" y="127.5" ></text>
+</g>
+<g >
+<title>std::less&lt;std::pair&lt;float, unsigned int&gt; &gt;::operator (131,313,130 samples, 0.15%)</title><rect x="220.2" y="101" width="1.8" height="15.0" fill="rgb(249,202,48)" rx="2" ry="2" />
+<text  x="223.17" y="111.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (30,303,030 samples, 0.04%)</title><rect x="232.7" y="117" width="0.4" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="235.66" y="127.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace&lt;float, unsigned int const&amp;&gt; (434,343,430 samples, 0.51%)</title><rect x="211.7" y="181" width="6.1" height="15.0" fill="rgb(254,227,54)" rx="2" ry="2" />
+<text  x="214.74" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::getListCount (20,202,020 samples, 0.02%)</title><rect x="80.1" y="213" width="0.2" height="15.0" fill="rgb(229,110,26)" rx="2" ry="2" />
+<text  x="83.06" y="223.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (40,404,040 samples, 0.05%)</title><rect x="1149.4" y="149" width="0.6" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1152.43" y="159.5" ></text>
+</g>
+<g >
+<title>hnswlib::InnerProductDistance (1,424,242,410 samples, 1.68%)</title><rect x="60.0" y="197" width="19.8" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="62.98" y="207.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_allocate (10,101,010 samples, 0.01%)</title><rect x="37.8" y="181" width="0.1" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="40.80" y="191.5" ></text>
+</g>
+<g >
+<title>malloc (40,404,040 samples, 0.05%)</title><rect x="1084.4" y="85" width="0.6" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="1087.42" y="95.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::pop_back (10,101,010 samples, 0.01%)</title><rect x="1150.0" y="181" width="0.1" height="15.0" fill="rgb(249,204,48)" rx="2" ry="2" />
+<text  x="1152.99" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::InnerProductDistance (282,828,280 samples, 0.33%)</title><rect x="82.3" y="181" width="3.9" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="85.30" y="191.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;hnswlib::VisitedList*&gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="117" width="0.1" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="1087.28" y="127.5" ></text>
+</g>
+<g >
+<title>std::mutex::lock (50,505,050 samples, 0.06%)</title><rect x="234.9" y="165" width="0.7" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="237.91" y="175.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::_M_find_before_node (10,101,010 samples, 0.01%)</title><rect x="1182.3" y="165" width="0.1" height="15.0" fill="rgb(237,149,35)" rx="2" ry="2" />
+<text  x="1185.28" y="175.5" ></text>
+</g>
+<g >
+<title>pthread_mutex_lock (30,303,030 samples, 0.04%)</title><rect x="1181.6" y="149" width="0.4" height="15.0" fill="rgb(247,196,46)" rx="2" ry="2" />
+<text  x="1184.58" y="159.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float&amp;, unsigned int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="233.5" y="165" width="0.1" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="236.51" y="175.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer (10,101,010 samples, 0.01%)</title><rect x="1085.0" y="133" width="0.1" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="1087.99" y="143.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::~unique_lock (10,101,010 samples, 0.01%)</title><rect x="235.6" y="197" width="0.2" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="238.61" y="207.5" ></text>
+</g>
+<g >
+<title>hnsw_pq_lite (84,898,989,050 samples, 100.00%)</title><rect x="10.0" y="325" width="1180.0" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="13.00" y="335.5" >hnsw_pq_lite</text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::emplace&lt;float&amp;, unsigned int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="233.5" y="197" width="0.1" height="15.0" fill="rgb(237,150,36)" rx="2" ry="2" />
+<text  x="236.51" y="207.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::push_back (151,515,150 samples, 0.18%)</title><rect x="231.1" y="181" width="2.1" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="234.12" y="191.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt; (90,909,090 samples, 0.11%)</title><rect x="222.0" y="117" width="1.3" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="224.99" y="127.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::~_Vector_base (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="165" width="0.1" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="1153.27" y="175.5" ></text>
+</g>
+<g >
+<title>std::deque&lt;hnswlib::VisitedList*, std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::pop_front (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="181" width="0.1" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="1087.28" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::get_linklist0 (353,535,350 samples, 0.42%)</title><rect x="1079.4" y="181" width="4.9" height="15.0" fill="rgb(236,144,34)" rx="2" ry="2" />
+<text  x="1082.37" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::mutuallyConnectNewElement (50,505,050 samples, 0.06%)</title><rect x="234.9" y="149" width="0.7" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="237.91" y="159.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_S_relocate (30,303,030 samples, 0.04%)</title><rect x="1102.1" y="149" width="0.4" height="15.0" fill="rgb(232,126,30)" rx="2" ry="2" />
+<text  x="1105.11" y="159.5" ></text>
+</g>
+<g >
+<title>hnswlib::VisitedListPool::getFreeVisitedList (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="197" width="0.1" height="15.0" fill="rgb(224,87,20)" rx="2" ry="2" />
+<text  x="1087.28" y="207.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::isMarkedDeleted (505,050,500 samples, 0.59%)</title><rect x="1077.3" y="197" width="7.0" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="1080.26" y="207.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_S_relocate (10,101,010 samples, 0.01%)</title><rect x="217.6" y="133" width="0.2" height="15.0" fill="rgb(232,126,30)" rx="2" ry="2" />
+<text  x="220.64" y="143.5" ></text>
+</g>
+<g >
+<title>std::__relocate_a_1&lt;std::pair&lt;float, unsigned int&gt;*, std::pair&lt;float, unsigned int&gt;*, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="217.6" y="85" width="0.2" height="15.0" fill="rgb(233,129,30)" rx="2" ry="2" />
+<text  x="220.64" y="95.5" ></text>
+</g>
+<g >
+<title>_start (81,494,948,680 samples, 95.99%)</title><rect x="56.8" y="309" width="1132.6" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="59.75" y="319.5" >_start</text>
+</g>
+<g >
+<title>InnerProductDistance (7,121,212,050 samples, 8.39%)</title><rect x="87.4" y="181" width="98.9" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="90.36" y="191.5" >InnerProduc..</text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unlock (20,202,020 samples, 0.02%)</title><rect x="1182.0" y="197" width="0.3" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="1185.00" y="207.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="133" width="0.1" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="1153.27" y="143.5" ></text>
+</g>
+<g >
+<title>std::__relocate_object_a&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (40,404,040 samples, 0.05%)</title><rect x="1114.5" y="85" width="0.5" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="1117.47" y="95.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst::operator (80,808,080 samples, 0.10%)</title><rect x="204.0" y="101" width="1.1" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="207.02" y="111.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::_M_rehash_aux (10,101,010 samples, 0.01%)</title><rect x="1182.4" y="149" width="0.2" height="15.0" fill="rgb(211,30,7)" rx="2" ry="2" />
+<text  x="1185.42" y="159.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::allocate (10,101,010 samples, 0.01%)</title><rect x="233.5" y="133" width="0.1" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="236.51" y="143.5" ></text>
+</g>
+<g >
+<title>cfree (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="101" width="0.1" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="1153.27" y="111.5" ></text>
+</g>
+<g >
+<title>lazy_init_pq (1,282,828,270 samples, 1.51%)</title><rect x="38.9" y="261" width="17.9" height="15.0" fill="rgb(222,78,18)" rx="2" ry="2" />
+<text  x="41.92" y="271.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::deallocate (60,606,060 samples, 0.07%)</title><rect x="1101.3" y="133" width="0.8" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="1104.27" y="143.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::_M_find_node (10,101,010 samples, 0.01%)</title><rect x="1182.3" y="181" width="0.1" height="15.0" fill="rgb(251,213,51)" rx="2" ry="2" />
+<text  x="1185.28" y="191.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst::operator (40,404,040 samples, 0.05%)</title><rect x="1085.8" y="133" width="0.6" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="1088.83" y="143.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::allocate (30,303,030 samples, 0.04%)</title><rect x="232.2" y="117" width="0.5" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="235.24" y="127.5" ></text>
+</g>
+<g >
+<title>std::__adjust_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt; (444,444,440 samples, 0.52%)</title><rect x="218.6" y="133" width="6.2" height="15.0" fill="rgb(250,210,50)" rx="2" ry="2" />
+<text  x="221.62" y="143.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::~priority_queue (10,101,010 samples, 0.01%)</title><rect x="226.6" y="181" width="0.2" height="15.0" fill="rgb(222,82,19)" rx="2" ry="2" />
+<text  x="229.63" y="191.5" ></text>
+</g>
+<g >
+<title>std::__detail::_Hashtable_alloc&lt;std::allocator&lt;std::__detail::_Hash_node&lt;std::pair&lt;unsigned long const, unsigned int&gt;, false&gt; &gt; &gt;::_M_deallocate_node (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="165" width="0.1" height="15.0" fill="rgb(227,101,24)" rx="2" ry="2" />
+<text  x="1189.77" y="175.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (20,202,020 samples, 0.02%)</title><rect x="79.8" y="213" width="0.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="82.78" y="223.5" ></text>
+</g>
+<g >
+<title>hnswlib::VisitedList::reset (10,101,010 samples, 0.01%)</title><rect x="37.4" y="213" width="0.1" height="15.0" fill="rgb(213,41,9)" rx="2" ry="2" />
+<text  x="40.38" y="223.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="37.5" y="197" width="0.2" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="40.52" y="207.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_S_do_relocate (40,404,040 samples, 0.05%)</title><rect x="1114.5" y="133" width="0.5" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="1117.47" y="143.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;float, unsigned int&amp;&gt; (20,202,020 samples, 0.02%)</title><rect x="234.2" y="165" width="0.3" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="237.21" y="175.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::mutuallyConnectNewElement (11,222,222,110 samples, 13.22%)</title><rect x="80.3" y="213" width="156.0" height="15.0" fill="rgb(254,229,54)" rx="2" ry="2" />
+<text  x="83.34" y="223.5" >hnswlib::Hierarchica..</text>
+</g>
+<g >
+<title>__gnu_cxx::operator-&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="1102.5" y="165" width="0.2" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="1105.54" y="175.5" ></text>
+</g>
+<g >
+<title>std::pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (20,202,020 samples, 0.02%)</title><rect x="1186.5" y="213" width="0.3" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="1189.49" y="223.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_S_do_relocate (30,303,030 samples, 0.04%)</title><rect x="1102.1" y="133" width="0.4" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="1105.11" y="143.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::lock (10,101,010 samples, 0.01%)</title><rect x="1189.4" y="277" width="0.2" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="1192.44" y="287.5" ></text>
+</g>
+<g >
+<title>std::less&lt;std::pair&lt;float, unsigned int&gt; &gt;::operator (20,202,020 samples, 0.02%)</title><rect x="213.4" y="117" width="0.3" height="15.0" fill="rgb(249,202,48)" rx="2" ry="2" />
+<text  x="216.43" y="127.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::~vector (10,101,010 samples, 0.01%)</title><rect x="226.6" y="165" width="0.2" height="15.0" fill="rgb(246,191,45)" rx="2" ry="2" />
+<text  x="229.63" y="175.5" ></text>
+</g>
+<g >
+<title>vld1q_f32 (40,404,040 samples, 0.05%)</title><rect x="1188.7" y="197" width="0.6" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="1191.74" y="207.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="226.6" y="69" width="0.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="229.63" y="79.5" ></text>
+</g>
+<g >
+<title>std::pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (2,515,151,490 samples, 2.96%)</title><rect x="1115.0" y="181" width="35.0" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="1118.03" y="191.5" >st..</text>
+</g>
+<g >
+<title>malloc (10,101,010 samples, 0.01%)</title><rect x="37.8" y="117" width="0.1" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="40.80" y="127.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (40,404,040 samples, 0.05%)</title><rect x="1185.9" y="213" width="0.6" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="1188.93" y="223.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::addPoint (80,999,999,190 samples, 95.41%)</title><rect x="56.8" y="229" width="1125.8" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="59.75" y="239.5" >hnswlib::HierarchicalNSW&lt;float&gt;::addPoint</text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt; &gt; (30,303,030 samples, 0.04%)</title><rect x="1102.1" y="53" width="0.4" height="15.0" fill="rgb(213,40,9)" rx="2" ry="2" />
+<text  x="1105.11" y="63.5" ></text>
+</g>
+<g >
+<title>std::push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (40,404,040 samples, 0.05%)</title><rect x="233.6" y="181" width="0.6" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="236.65" y="191.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_allocate (10,101,010 samples, 0.01%)</title><rect x="233.5" y="149" width="0.1" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="236.51" y="159.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer (10,101,010 samples, 0.01%)</title><rect x="1189.6" y="245" width="0.1" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="1192.58" y="255.5" ></text>
+</g>
+<g >
+<title>std::__detail::_Hashtable_alloc&lt;std::allocator&lt;std::__detail::_Hash_node&lt;std::pair&lt;unsigned long const, unsigned int&gt;, false&gt; &gt; &gt;::_M_deallocate_node_ptr (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="149" width="0.1" height="15.0" fill="rgb(254,225,54)" rx="2" ry="2" />
+<text  x="1189.77" y="159.5" ></text>
+</g>
+<g >
+<title>lazy_init_pq (181,818,180 samples, 0.21%)</title><rect x="1186.9" y="213" width="2.5" height="15.0" fill="rgb(222,78,18)" rx="2" ry="2" />
+<text  x="1189.91" y="223.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::pop (20,202,020 samples, 0.02%)</title><rect x="1186.5" y="229" width="0.3" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="1189.49" y="239.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (20,202,020 samples, 0.02%)</title><rect x="38.6" y="165" width="0.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="41.64" y="175.5" ></text>
+</g>
+<g >
+<title>std::mutex::unlock (10,101,010 samples, 0.01%)</title><rect x="1182.1" y="181" width="0.2" height="15.0" fill="rgb(227,105,25)" rx="2" ry="2" />
+<text  x="1185.14" y="191.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::emplace&lt;float, int&amp;&gt; (10,101,010 samples, 0.01%)</title><rect x="37.8" y="229" width="0.1" height="15.0" fill="rgb(251,215,51)" rx="2" ry="2" />
+<text  x="40.80" y="239.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::getNeighborsByHeuristic2 (10,595,959,490 samples, 12.48%)</title><rect x="86.2" y="197" width="147.3" height="15.0" fill="rgb(225,95,22)" rx="2" ry="2" />
+<text  x="89.23" y="207.5" >hnswlib::Hierarchi..</text>
+</g>
+<g >
+<title>[libc.so.6] (3,363,636,330 samples, 3.96%)</title><rect x="10.0" y="293" width="46.8" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="13.00" y="303.5" >[lib..</text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1114.3" y="117" width="0.2" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="1117.33" y="127.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (282,828,280 samples, 0.33%)</title><rect x="1085.1" y="165" width="4.0" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="1088.13" y="175.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (10,101,010 samples, 0.01%)</title><rect x="222.4" y="101" width="0.2" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="225.41" y="111.5" ></text>
+</g>
+<g >
+<title>std::__detail::_Map_base&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt;, true&gt;::operator[] (10,101,010 samples, 0.01%)</title><rect x="1182.4" y="197" width="0.2" height="15.0" fill="rgb(206,6,1)" rx="2" ry="2" />
+<text  x="1185.42" y="207.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unique_lock (50,505,050 samples, 0.06%)</title><rect x="234.9" y="197" width="0.7" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="237.91" y="207.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::~_Vector_base (10,101,010 samples, 0.01%)</title><rect x="226.6" y="149" width="0.2" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="229.63" y="159.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer (1,787,878,770 samples, 2.11%)</title><rect x="1152.1" y="149" width="24.8" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="1155.09" y="159.5" >h..</text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::~unique_lock (10,101,010 samples, 0.01%)</title><rect x="1189.6" y="293" width="0.1" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="1192.58" y="303.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_check_len (10,101,010 samples, 0.01%)</title><rect x="233.1" y="149" width="0.1" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="236.08" y="159.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unlock (141,414,140 samples, 0.17%)</title><rect x="1179.3" y="181" width="2.0" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="1182.33" y="191.5" ></text>
+</g>
+<g >
+<title>lazy_init_pq (181,818,180 samples, 0.21%)</title><rect x="1186.9" y="245" width="2.5" height="15.0" fill="rgb(222,78,18)" rx="2" ry="2" />
+<text  x="1189.91" y="255.5" ></text>
+</g>
+<g >
+<title>vaddvq_f32 (50,505,050 samples, 0.06%)</title><rect x="51.6" y="245" width="0.7" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="54.56" y="255.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;unsigned int&gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="236.2" y="133" width="0.1" height="15.0" fill="rgb(248,199,47)" rx="2" ry="2" />
+<text  x="239.17" y="143.5" ></text>
+</g>
+<g >
+<title>std::_Deque_base&lt;hnswlib::VisitedList*, std::allocator&lt;hnswlib::VisitedList*&gt; &gt;::_M_allocate_node (40,404,040 samples, 0.05%)</title><rect x="1084.4" y="149" width="0.6" height="15.0" fill="rgb(247,195,46)" rx="2" ry="2" />
+<text  x="1087.42" y="159.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (40,404,040 samples, 0.05%)</title><rect x="233.6" y="165" width="0.6" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="236.65" y="175.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, float&amp;, unsigned int&amp;&gt; (20,202,020 samples, 0.02%)</title><rect x="1100.9" y="149" width="0.2" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="1103.85" y="159.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::__normal_iterator (30,303,030 samples, 0.04%)</title><rect x="1089.1" y="165" width="0.4" height="15.0" fill="rgb(251,214,51)" rx="2" ry="2" />
+<text  x="1092.06" y="175.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::allocate (20,202,020 samples, 0.02%)</title><rect x="234.2" y="117" width="0.3" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="237.21" y="127.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1150.3" y="117" width="0.1" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="1153.27" y="127.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::addPoint (30,303,030 samples, 0.04%)</title><rect x="1181.6" y="165" width="0.4" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="1184.58" y="175.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::find (10,101,010 samples, 0.01%)</title><rect x="1182.3" y="197" width="0.1" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="1185.28" y="207.5" ></text>
+</g>
+<g >
+<title>std::__detail::_Mod_range_hashing::operator (10,101,010 samples, 0.01%)</title><rect x="1182.4" y="117" width="0.2" height="15.0" fill="rgb(230,116,27)" rx="2" ry="2" />
+<text  x="1185.42" y="127.5" ></text>
+</g>
+<g >
+<title>hnswlib::InnerProductDistance (10,101,010 samples, 0.01%)</title><rect x="1185.6" y="213" width="0.2" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="1188.65" y="223.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::pop (515,151,510 samples, 0.61%)</title><rect x="217.8" y="181" width="7.1" height="15.0" fill="rgb(233,133,31)" rx="2" ry="2" />
+<text  x="220.78" y="191.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (10,101,010 samples, 0.01%)</title><rect x="233.4" y="149" width="0.1" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="236.36" y="159.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (10,101,010 samples, 0.01%)</title><rect x="226.6" y="133" width="0.2" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="229.63" y="143.5" ></text>
+</g>
+<g >
+<title>free@plt (10,101,010 samples, 0.01%)</title><rect x="1189.9" y="245" width="0.1" height="15.0" fill="rgb(229,112,26)" rx="2" ry="2" />
+<text  x="1192.86" y="255.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="1084.3" y="85" width="0.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1087.28" y="95.5" ></text>
+</g>
+<g >
+<title>std::__pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (30,303,030 samples, 0.04%)</title><rect x="234.5" y="165" width="0.4" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="237.49" y="175.5" ></text>
+</g>
+<g >
+<title>cfree (10,101,010 samples, 0.01%)</title><rect x="233.4" y="101" width="0.1" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="236.36" y="111.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;unsigned long, std::pair&lt;unsigned long const, unsigned int&gt;, std::allocator&lt;std::pair&lt;unsigned long const, unsigned int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;unsigned long&gt;, std::hash&lt;unsigned long&gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;false, false, true&gt; &gt;::clear (10,101,010 samples, 0.01%)</title><rect x="1186.8" y="197" width="0.1" height="15.0" fill="rgb(207,9,2)" rx="2" ry="2" />
+<text  x="1189.77" y="207.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::mutex, std::allocator&lt;std::mutex&gt; &gt;::operator[] (10,101,010 samples, 0.01%)</title><rect x="235.8" y="197" width="0.1" height="15.0" fill="rgb(253,224,53)" rx="2" ry="2" />
+<text  x="238.75" y="207.5" ></text>
+</g>
+<g >
+<title>std::__adjust_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (2,464,646,440 samples, 2.90%)</title><rect x="1115.2" y="149" width="34.2" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="1118.17" y="159.5" >st..</text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (40,404,040 samples, 0.05%)</title><rect x="233.6" y="149" width="0.6" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="236.65" y="159.5" ></text>
+</g>
+<g >
+<title>operator new (10,101,010 samples, 0.01%)</title><rect x="233.5" y="101" width="0.1" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="236.51" y="111.5" ></text>
+</g>
+<g >
+<title>hnswlib::InnerProductDistance (191,919,190 samples, 0.23%)</title><rect x="1183.0" y="165" width="2.6" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="1185.98" y="175.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (3,363,636,330 samples, 3.96%)</title><rect x="10.0" y="277" width="46.8" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="13.00" y="287.5" >[lib..</text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (40,404,040 samples, 0.05%)</title><rect x="216.8" y="101" width="0.6" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="219.80" y="111.5" ></text>
+</g>
+<g >
+<title>InnerProductDistance (282,828,280 samples, 0.33%)</title><rect x="82.3" y="197" width="3.9" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="85.30" y="207.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::operator+ (101,010,100 samples, 0.12%)</title><rect x="1130.3" y="117" width="1.4" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="1133.33" y="127.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::pair&lt;float, unsigned int&amp;, true&gt; (60,606,060 samples, 0.07%)</title><rect x="1112.9" y="133" width="0.9" height="15.0" fill="rgb(245,186,44)" rx="2" ry="2" />
+<text  x="1115.92" y="143.5" ></text>
+</g>
+<g >
+<title>hnswlib::InnerProductDistance (1,090,909,080 samples, 1.28%)</title><rect x="22.1" y="213" width="15.1" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="25.07" y="223.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_allocate (50,505,050 samples, 0.06%)</title><rect x="216.1" y="133" width="0.7" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="219.10" y="143.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (10,101,010 samples, 0.01%)</title><rect x="234.8" y="133" width="0.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="237.77" y="143.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__ops::_Iter_comp_val&lt;std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::operator (20,202,020 samples, 0.02%)</title><rect x="213.4" y="133" width="0.3" height="15.0" fill="rgb(210,25,5)" rx="2" ry="2" />
+<text  x="216.43" y="143.5" ></text>
+</g>
+<g >
+<title>hnswlib::VisitedListPool::releaseVisitedList (50,505,050 samples, 0.06%)</title><rect x="1084.4" y="197" width="0.7" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="1087.42" y="207.5" ></text>
+</g>
+<g >
+<title>std::priority_queue&lt;std::pair&lt;float, unsigned int&gt;, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt;::pop (1,020,202,010 samples, 1.20%)</title><rect x="197.6" y="181" width="14.1" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="200.56" y="191.5" ></text>
+</g>
+<g >
+<title>pthread_mutex_lock (10,101,010 samples, 0.01%)</title><rect x="1085.0" y="117" width="0.1" height="15.0" fill="rgb(247,196,46)" rx="2" ry="2" />
+<text  x="1087.99" y="127.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::get_linklist (171,717,170 samples, 0.20%)</title><rect x="1074.7" y="197" width="2.4" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="1077.74" y="207.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::allocate (10,101,010 samples, 0.01%)</title><rect x="1101.1" y="117" width="0.2" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="1104.13" y="127.5" ></text>
+</g>
+<g >
+<title>std::push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (272,727,270 samples, 0.32%)</title><rect x="211.7" y="165" width="3.8" height="15.0" fill="rgb(218,62,15)" rx="2" ry="2" />
+<text  x="214.74" y="175.5" ></text>
+</g>
+<g >
+<title>std::__relocate_object_a&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="217.6" y="69" width="0.2" height="15.0" fill="rgb(216,50,12)" rx="2" ry="2" />
+<text  x="220.64" y="79.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, float&amp;, unsigned int&amp;&gt; (20,202,020 samples, 0.02%)</title><rect x="1100.9" y="165" width="0.2" height="15.0" fill="rgb(253,221,52)" rx="2" ry="2" />
+<text  x="1103.85" y="175.5" ></text>
+</g>
+<g >
+<title>std::__pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;std::less&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt; (454,545,450 samples, 0.54%)</title><rect x="218.6" y="149" width="6.3" height="15.0" fill="rgb(252,219,52)" rx="2" ry="2" />
+<text  x="221.62" y="159.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (222,222,220 samples, 0.26%)</title><rect x="205.1" y="117" width="3.1" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="208.15" y="127.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (656,565,650 samples, 0.77%)</title><rect x="10.1" y="261" width="9.2" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="13.14" y="271.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::emplace_back&lt;float, unsigned int&amp;&gt; (383,838,380 samples, 0.45%)</title><rect x="1109.7" y="181" width="5.3" height="15.0" fill="rgb(236,143,34)" rx="2" ry="2" />
+<text  x="1112.70" y="191.5" ></text>
+</g>
+<g >
+<title>std::unique_ptr&lt;hnswlib::VisitedListPool, std::default_delete&lt;hnswlib::VisitedListPool&gt; &gt;::operator (10,101,010 samples, 0.01%)</title><rect x="1181.3" y="197" width="0.1" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="1184.30" y="207.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (20,202,020 samples, 0.02%)</title><rect x="217.1" y="69" width="0.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="220.08" y="79.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (505,050,500 samples, 0.59%)</title><rect x="1102.7" y="165" width="7.0" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="1105.68" y="175.5" ></text>
+</g>
+<g >
+<title>std::__adjust_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_iter&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (70,707,070 samples, 0.08%)</title><rect x="37.9" y="181" width="1.0" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="40.94" y="191.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (30,303,030 samples, 0.04%)</title><rect x="1101.6" y="85" width="0.4" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1104.55" y="95.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (81,494,948,680 samples, 95.99%)</title><rect x="56.8" y="277" width="1132.6" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="59.75" y="287.5" >[libc.so.6]</text>
+</g>
+<g >
+<title>std::pop_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; (70,707,070 samples, 0.08%)</title><rect x="37.9" y="213" width="1.0" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="40.94" y="223.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (70,707,070 samples, 0.08%)</title><rect x="1179.8" y="133" width="0.9" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1182.75" y="143.5" ></text>
+</g>
+<g >
+<title>operator new (40,404,040 samples, 0.05%)</title><rect x="1084.4" y="101" width="0.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="1087.42" y="111.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;::__normal_iterator (313,131,310 samples, 0.37%)</title><rect x="226.8" y="165" width="4.3" height="15.0" fill="rgb(251,214,51)" rx="2" ry="2" />
+<text  x="229.77" y="175.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::deallocate (10,101,010 samples, 0.01%)</title><rect x="1189.9" y="261" width="0.1" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="1192.86" y="271.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_check_len (20,202,020 samples, 0.02%)</title><rect x="217.4" y="133" width="0.2" height="15.0" fill="rgb(223,86,20)" rx="2" ry="2" />
+<text  x="220.36" y="143.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt;::push_back (10,101,010 samples, 0.01%)</title><rect x="235.9" y="197" width="0.1" height="15.0" fill="rgb(238,152,36)" rx="2" ry="2" />
+<text  x="238.89" y="207.5" ></text>
+</g>
+<g >
+<title>__gnu_cxx::new_allocator&lt;std::pair&lt;float, unsigned int&gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, std::pair&lt;float, unsigned int&gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="217.6" y="37" width="0.2" height="15.0" fill="rgb(213,40,9)" rx="2" ry="2" />
+<text  x="220.64" y="47.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_allocate (20,202,020 samples, 0.02%)</title><rect x="234.2" y="149" width="0.3" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="237.21" y="159.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayerST&lt;true, false&gt; (212,121,210 samples, 0.25%)</title><rect x="1182.7" y="197" width="2.9" height="15.0" fill="rgb(236,146,34)" rx="2" ry="2" />
+<text  x="1185.70" y="207.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (60,606,060 samples, 0.07%)</title><rect x="1101.3" y="149" width="0.8" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="1104.27" y="159.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::allocate (30,303,030 samples, 0.04%)</title><rect x="232.2" y="133" width="0.5" height="15.0" fill="rgb(242,170,40)" rx="2" ry="2" />
+<text  x="235.24" y="143.5" ></text>
+</g>
+<g >
+<title>std::operator&lt; &lt;float, unsigned int&gt; (20,202,020 samples, 0.02%)</title><rect x="213.4" y="101" width="0.3" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="216.43" y="111.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_realloc_insert&lt;std::pair&lt;float, unsigned int&gt; const&amp;&gt; (70,707,070 samples, 0.08%)</title><rect x="232.2" y="165" width="1.0" height="15.0" fill="rgb(254,225,54)" rx="2" ry="2" />
+<text  x="235.24" y="175.5" ></text>
+</g>
+<g >
+<title>std::__push_heap&lt;__gnu_cxx::__normal_iterator&lt;std::pair&lt;float, unsigned int&gt;*, std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt; &gt;, long, std::pair&lt;float, unsigned int&gt;, __gnu_cxx::__ops::_Iter_comp_val&lt;hnswlib::HierarchicalNSW&lt;float&gt;::CompareByFirst&gt; &gt; (10,101,010 samples, 0.01%)</title><rect x="197.4" y="149" width="0.2" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="200.42" y="159.5" ></text>
+</g>
+<g >
+<title>[libc.so.6] (10,101,010 samples, 0.01%)</title><rect x="1182.1" y="149" width="0.2" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1185.14" y="159.5" ></text>
+</g>
+<g >
+<title>vsubq_f32 (10,101,010 samples, 0.01%)</title><rect x="1189.3" y="197" width="0.1" height="15.0" fill="rgb(214,43,10)" rx="2" ry="2" />
+<text  x="1192.30" y="207.5" ></text>
+</g>
+<g >
+<title>std::unique_lock&lt;std::mutex&gt;::unique_lock (10,101,010 samples, 0.01%)</title><rect x="1189.4" y="293" width="0.2" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="1192.44" y="303.5" ></text>
+</g>
+<g >
+<title>std::_Vector_base&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_M_deallocate (30,303,030 samples, 0.04%)</title><rect x="232.7" y="149" width="0.4" height="15.0" fill="rgb(211,31,7)" rx="2" ry="2" />
+<text  x="235.66" y="159.5" ></text>
+</g>
+<g >
+<title>std::allocator_traits&lt;std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::construct&lt;std::pair&lt;float, unsigned int&gt;, float, unsigned int&amp;&gt; (60,606,060 samples, 0.07%)</title><rect x="1112.9" y="165" width="0.9" height="15.0" fill="rgb(248,200,47)" rx="2" ry="2" />
+<text  x="1115.92" y="175.5" ></text>
+</g>
+<g >
+<title>[libgomp.so.1.0.0] (50,505,050 samples, 0.06%)</title><rect x="1185.8" y="229" width="0.7" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="1188.79" y="239.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;std::pair&lt;float, unsigned int&gt;, std::allocator&lt;std::pair&lt;float, unsigned int&gt; &gt; &gt;::_S_do_relocate (10,101,010 samples, 0.01%)</title><rect x="217.6" y="117" width="0.2" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="220.64" y="127.5" ></text>
+</g>
+<g >
+<title>hnswlib::HierarchicalNSW&lt;float&gt;::searchBaseLayer (20,202,020 samples, 0.02%)</title><rect x="1189.4" y="309" width="0.3" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="1192.44" y="319.5" ></text>
+</g>
+<g >
+<title>pthread_mutex_lock@plt (10,101,010 samples, 0.01%)</title><rect x="1189.4" y="229" width="0.2" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="1192.44" y="239.5" ></text>
+</g>
+<g >
+<title>std::mutex::unlock (10,101,010 samples, 0.01%)</title><rect x="235.6" y="165" width="0.2" height="15.0" fill="rgb(227,105,25)" rx="2" ry="2" />
+<text  x="238.61" y="175.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;float, unsigned int&gt;::operator= (787,878,780 samples, 0.93%)</title><rect x="1138.5" y="133" width="10.9" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="1141.48" y="143.5" ></text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,15 @@
+average recall: 1
+average latency (us): 1101.01
+
+ Performance counter stats for './main_hnsw_node':
+
+                 0      cpu-migrations:u                                            
+   387,899,545,876      cycles:u                                                    
+   359,533,454,880      instructions:u            #    0.93  insn per cycle         
+
+     140.698410708 seconds time elapsed
+
+     151.222107000 seconds user
+       1.664951000 seconds sys
+
+

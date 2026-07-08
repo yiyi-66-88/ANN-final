@@ -1,0 +1,15 @@
+average recall: 1
+average latency (us): 1182.1
+
+ Performance counter stats for './main_hnsw_multi':
+
+   431,487,352,262      cycles:u                  #    2.538 GHz                    
+   356,646,438,116      instructions:u            #    0.83  insn per cycle         
+        170,004.06 msec task-clock:u              #    1.083 CPUs utilized          
+
+     156.995766842 seconds time elapsed
+
+     167.913044000 seconds user
+       2.106566000 seconds sys
+
+

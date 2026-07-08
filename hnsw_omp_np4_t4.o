@@ -1,0 +1,9 @@
+[MPI Sharded HNSW + OMP Query Parallel | contiguous shard | Nodes: 4 | OMP Threads/Rank: 4 | Batch: 64 | M: 16 | efC: 200 | efS: 50]
+average recall: 1
+Index Build Max Time (s): 18.6266
+Avg Search Compute (us): 432.184
+Rank Search Imbalance : 1.023
+Avg Comm/Merge (us)   : 23.8205
+Avg Total Latency (us): 456.005
+
+Authorized users only. All activities may be monitored and reported.
